@@ -152,9 +152,9 @@ fragment float4 standardPS( ColorInOut in [[stage_in]], texture2d<float, access:
     float surfaceDistToLight = length( uniforms.lightPosition.xyz - in.positionWS );
     float shadow = VSM( surfaceDistToLight, in.projCoord, shadowMap, uniforms );
 
-    //float2 normalTex = normalMap.sample( sampler0, in.uv ).xy;
-    float3 normalTS = normalize( (normalMap.sample( sampler0, in.uv ).xyz * 2.0f - 1.0f ) );
-    //float3 normalTS = float3( normalTex.x, normalTex.y, sqrt( 1 - normalTex.x * normalTex.x - normalTex.y * normalTex.y ) );
+    float2 normalTex = normalMap.sample( sampler0, in.uv ).xy;
+    //float3 normalTS = normalize( (normalMap.sample( sampler0, in.uv ).xyz * 2.0f - 1.0f ) );
+    float3 normalTS = float3( normalTex.x, normalTex.y, sqrt( 1 - normalTex.x * normalTex.x - normalTex.y * normalTex.y ) );
     float3 normalVS = tangentSpaceTransform( normalize( in.tangentVS ), normalize( in.bitangentVS ), normalize( in.normalVS ), normalTS.xyz );
     
     float roughness = roughnessMap.sample( sampler0, in.uv ).r;
