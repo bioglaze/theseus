@@ -838,7 +838,7 @@ void InitSceneView( unsigned width, unsigned height, int uiScale, bool flipSprit
     teCameraGetDepthTexture( sceneView.camera3d.index ) = teCreateTexture2D( width, height, teTextureFlags::RenderTexture, teTextureFormat::Depth32F, "camera3d depth" );
     teCameraGetDepthNormalsTexture( sceneView.camera3d.index ) = teCreateTexture2D( width, height, teTextureFlags::RenderTexture, teTextureFormat::R32G32B32A32F, "camera3d depthNormals" );
 
-    teFile defaultNormalFile = teLoadFile( "assets/textures/default_n.tga" );
+    teFile defaultNormalFile = teLoadFile( "assets/textures/default_n.dds" );
     sceneView.defaultNormalTex = teLoadTexture( defaultNormalFile, teTextureFlags::GenerateMips, nullptr, 0, 0, teTextureFormat::Invalid );
 
     teFile gliderFile = teLoadFile( "assets/textures/glider_color.tga" );

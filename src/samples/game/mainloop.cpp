@@ -535,8 +535,8 @@ void LoadResources( unsigned width, unsigned height )
     teFile whiteFile = teLoadFile( "assets/textures/white.tga" );    
     gResources.whiteTex = teLoadTexture( whiteFile, teTextureFlags::GenerateMips, nullptr, 0, 0, teTextureFormat::Invalid );
 
-    teFile brickNormalFile = teLoadFile( "assets/textures/brickwall_n.tga" );
-    gResources.defaultNormalMap = teLoadTexture( brickNormalFile, teTextureFlags::GenerateMips, nullptr, 0, 0, teTextureFormat::Invalid );
+    teFile defaultNormalFile = teLoadFile( "assets/textures/default_n.dds" );
+    gResources.defaultNormalMap = teLoadTexture( defaultNormalFile, teTextureFlags::GenerateMips, nullptr, 0, 0, teTextureFormat::Invalid );
     teFile cubeFile = teLoadFile( "assets/meshes/cube.t3d" );
     gResources.cubeMesh = teLoadMesh( cubeFile );
 
