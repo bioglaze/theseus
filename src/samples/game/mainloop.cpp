@@ -394,11 +394,28 @@ void GameSceneReadScene( const teFile& sceneFile, teGameObject* gos )
                 offset += ParseFloat( line + offset, r ) + 1;
                 offset += ParseFloat( line + offset, g ) + 1;
                 offset += ParseFloat( line + offset, b ) + 1;
-                offset += ParseFloat( line + offset, radius );
+                offset += ParseFloat( line + offset, radius ) + 1;
                 offset += ParseFloat( line + offset, intensity );
-                
+
                 teGameObjectAddComponent( gos[ goCount - 1 ].index, teComponent::PointLight );
                 tePointLightSetParams( gos[ goCount - 1 ].index, radius, Vec3( r, g, b ), intensity );
+            }
+            else if (strstr( line, "spotlight" ) == line)
+            {
+                float r, g, b, radius, coneAngleDeg;
+                int offset = (unsigned)strlen( "spotlight " );
+                offset += ParseFloat( line + offset, r ) + 1;
+                offset += ParseFloat( line + offset, g ) + 1;
+                offset += ParseFloat( line + offset, b ) + 1;
+                offset += ParseFloat( line + offset, radius ) + 1;
+                offset += ParseFloat( line + offset, coneAngleDeg );
+
+                Vec3 position = teTransformGetLocalPosition( gos[ goCount - 1 ].index );
+                Vec3 direction = Vec3( 0, 0, -1 );
+                float falloff = 0.5f;
+                
+                teGameObjectAddComponent( gos[ goCount - 1 ].index, teComponent::SpotLight );
+                teSpotLightSetParams( gos[ goCount - 1 ].index, position, Vec3( r, g, b ), coneAngleDeg, direction, falloff );
             }
             else if (strstr( line, "meshrenderer" ) == line)
             {
