@@ -11,7 +11,7 @@
 #endif
 
 #if _DEBUG
-#define VK_CHECK( x ) { VkResult res = (x); teAssert( res == VK_SUCCESS ); }
+#define VK_CHECK( x ) do { VkResult res = (x); teAssert( res == VK_SUCCESS ); } while( 0 )
 #else
 #define VK_CHECK( x ) x
 #endif
@@ -57,27 +57,30 @@ static inline unsigned teStrlen( const char* str )
 
 static inline const char* teStrstr( const char* s1, const char* s2 )
 {
-    int len = teStrlen( s2 );
-    const char* ref = s2;
-
-    while (*s1 && *ref)
+    if (!*s2)
     {
-        if (*s1++ == *ref)
+        return s1;
+    }
+
+    for (; *s1; ++s1)
+    {
+        const char* a = s1;
+        const char* b = s2;
+
+        while (*a && *a == *b)
         {
-            ref++;
-        }
-        else
-        {
-            ref = s2;
+            ++a;
+            ++b;
         }
 
-        if (!*ref)
+        if (!*b)
         {
-            return (s1 - len);
+            return s1;
         }
-        if (len == (ref - s2))
+
+        if (!*a)
         {
-            ref = s2;
+            break;
         }
     }
 
@@ -87,7 +90,7 @@ static inline const char* teStrstr( const char* s1, const char* s2 )
 static inline void teMemcpy( void* dst, const void* src, size_t size )
 {
     char* x = (char*)dst;
-    const char* y = (char*)src;
+    const char* y = (const char*)src;
     teAssert( !((x <= y && x + size > y) || (y <= x && y + size > x)) ); // overlap test
 
     memcpy( dst, src, size );

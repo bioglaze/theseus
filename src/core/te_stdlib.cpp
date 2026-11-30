@@ -99,6 +99,7 @@ void tePrint( const char* format, ... )
             }
             break;
         case 'f':
+            {
             f = (float)va_arg( arg, double );
 
             if (f < 0)
@@ -115,6 +116,7 @@ void tePrint( const char* format, ... )
             convert( ii, 10, &outPtr );
 
             break;
+            }
         }
     }
 
