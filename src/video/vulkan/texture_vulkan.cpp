@@ -62,12 +62,10 @@ unsigned GetMemoryUsage( unsigned width, unsigned height, VkFormat format )
     }
     else if (format == VK_FORMAT_BC4_SNORM_BLOCK || format == VK_FORMAT_BC4_UNORM_BLOCK)
     {
-        // TODO: Verify this!
         return (width * height * 2) / 4;
     }
     else if (format == VK_FORMAT_BC5_SNORM_BLOCK || format == VK_FORMAT_BC5_UNORM_BLOCK)
     {
-        // TODO: Verify this!
         return (width * height * 4) / 4;
     }
     else if (format == VK_FORMAT_B8G8R8_SRGB)
@@ -482,7 +480,7 @@ static void CreateMipLevels( teTextureImpl& tex, unsigned mipLevelCount, VkDevic
         SetImageLayout( cmdBuffer, tex.image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, 1, 0, 1, VK_PIPELINE_STAGE_TRANSFER_BIT );
     }
 
-    vkEndCommandBuffer( cmdBuffer );
+    VK_CHECK( vkEndCommandBuffer( cmdBuffer ) );
 
     submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
     submitInfo.commandBufferCount = 1;
@@ -520,11 +518,6 @@ static void CopyMipmapsFromDDS( teTextureImpl& tex, VkFormat format, unsigned fa
             }
             
             VkDeviceSize imageSize = ((mipWidth + 3) / 4) * ((mipHeight + 3) / 4) * bcBlockSize;
-
-            if (imageSize == 0)
-            {
-                imageSize = 16;
-            }
 
             VkBufferCreateInfo bufferCreateInfo = {};
             bufferCreateInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
@@ -729,7 +722,7 @@ teTexture2D teLoadTexture( const struct teFile& file, unsigned flags, VkDevice d
         SetImageLayout( cmdBuffer, tex.image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_GENERAL, 1, 0, tex.mipLevelCount, VK_PIPELINE_STAGE_TRANSFER_BIT );
         SetImageLayout( cmdBuffer, tex.image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_GENERAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, 1, 0, tex.mipLevelCount, VK_PIPELINE_STAGE_TRANSFER_BIT );
 
-        vkEndCommandBuffer( cmdBuffer );
+        VK_CHECK( vkEndCommandBuffer( cmdBuffer ) );
         VK_CHECK( vkQueueSubmit( graphicsQueue, 1, &submitInfo, VK_NULL_HANDLE ) );
 
         vkDeviceWaitIdle( device );

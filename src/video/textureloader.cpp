@@ -70,7 +70,7 @@ constexpr unsigned dxgiFormat_BC4_SNORM = 81;
 constexpr unsigned dxgiFormat_BC5_UNORM = 83;
 constexpr unsigned dxgiFormat_BC5_SNORM = 84;
 
-teTextureFormat DXGIFormatToTeTextureFormat( unsigned dxgiFormat )
+teTextureFormat DXGIFormatToTextureFormat( unsigned dxgiFormat )
 {
     if (dxgiFormat == dxgiFormat_BC1_UNORM) return teTextureFormat::BC1;
     if (dxgiFormat == dxgiFormat_BC1_UNORM_SRGB) return teTextureFormat::BC1_SRGB;
@@ -252,7 +252,7 @@ bool LoadDDS( const teFile& fileContents, unsigned& outWidth, unsigned& outHeigh
             return false;
         }
 
-        outFormat = DXGIFormatToTeTextureFormat( header10.DXGIFormat );
+        outFormat = DXGIFormatToTextureFormat( header10.DXGIFormat );
         additionalFileOffset = sizeof( header10 );
     }
     else if (PF_IS_ATI1( header.sHeader.sPixelFormat ))
