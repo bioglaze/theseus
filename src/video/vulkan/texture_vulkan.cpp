@@ -361,7 +361,7 @@ teTextureCube teCreateTextureCube( VkDevice device, const VkPhysicalDeviceMemory
     return outTex;
 }
 
-static void CreateBaseMip( teTextureImpl& tex, VkDevice device, VkPhysicalDeviceMemoryProperties deviceMemoryProperties, VkQueue graphicsQueue, VkBuffer* stagingBuffers, unsigned stagingBufferCount, VkFormat format, unsigned mipLevelCount, const char* debugName, VkCommandBuffer cmdBuffer )
+static void CreateBaseMip( teTextureImpl& tex, VkDevice device, const VkPhysicalDeviceMemoryProperties& deviceMemoryProperties, VkQueue graphicsQueue, VkBuffer* stagingBuffers, unsigned stagingBufferCount, VkFormat format, unsigned mipLevelCount, const char* debugName, VkCommandBuffer cmdBuffer )
 {
     VkImageCreateInfo imageCreateInfo = {};
     imageCreateInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
@@ -759,6 +759,7 @@ teTextureCube teLoadTexture( const teFile& negX, const teFile& posX, const teFil
     teAssert( outTexture.index < TextureCount );
     teTextureImpl& tex = textures[ outTexture.index ];
     tex.flags = flags;
+    teMemcpy( tex.path, negX.path, sizeof( negX.path ) );
 
     const char* paths[ 6 ] = { posX.path, negX.path, posY.path, negY.path, posZ.path, negZ.path };
     const teFile files[ 6 ] = { posX, negX, posY, negY, posZ, negZ };
@@ -843,7 +844,7 @@ teTextureCube teLoadTexture( const teFile& negX, const teFile& posX, const teFil
 
             GetFormat( bcFormat, format );
             outTexture.format = bcFormat;
-            UpdateStagingTexture( &files[ face ].data[ mipOffsets[ face ][ 0 ] ], tex.width, tex.height, format, face);
+            UpdateStagingTexture( &files[ face ].data[ mipOffsets[ face ][ 0 ] ], tex.width, tex.height, format, face );
         }
     }
 
