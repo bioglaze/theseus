@@ -146,7 +146,8 @@ teTexture2D teCreateTexture2D( unsigned width, unsigned height, unsigned flags, 
     outTex.format = format;
 
     MTL::PixelFormat pixelFormat = GetPixelFormat( format );
-    
+    tex.format = pixelFormat;
+
     MTL::TextureDescriptor* textureDescriptor =
     MTL::TextureDescriptor::texture2DDescriptor( pixelFormat,
                                                        width,
@@ -285,7 +286,9 @@ teTexture2D teLoadTexture( const teFile& file, unsigned flags, void* pixels, int
         if ((flags & teTextureFlags::GenerateMips))
         {
             blitEncoder->generateMipmaps( tex.metalTexture );
+            tex.mipLevelCount = tex.metalTexture->mipmapLevelCount();
         }
+        
         blitEncoder->endEncoding();
         cmdBuffer->commit();
         cmdBuffer->waitUntilCompleted();
@@ -332,7 +335,9 @@ teTexture2D teLoadTexture( const teFile& file, unsigned flags, void* pixels, int
         if ((flags & teTextureFlags::GenerateMips))
         {
             blitEncoder->generateMipmaps( tex.metalTexture );
+            tex.mipLevelCount = tex.metalTexture->mipmapLevelCount();
         }
+
         blitEncoder->endEncoding();
         cmdBuffer->commit();
         cmdBuffer->waitUntilCompleted();
@@ -353,12 +358,12 @@ teTexture2D teLoadTexture( const teFile& file, unsigned flags, void* pixels, int
         tex.format = GetPixelFormat( outTexture.format );
         multiplier = (outTexture.format == teTextureFormat::BC1 || outTexture.format == teTextureFormat::BC1_SRGB || 
                       outTexture.format == teTextureFormat::BC4U || outTexture.format == teTextureFormat::BC4S) ? 2 : 4;
-        if (outTexture.format == teTextureFormat::R32G32F)
+        
+        if (outTexture.format == teTextureFormat::R32G32F || outTexture.format == teTextureFormat::R16G16B16A16F)
         {
             multiplier = 8;
         }
-
-        if (outTexture.format == teTextureFormat::R32G32B32A32F)
+        else if (outTexture.format == teTextureFormat::R32G32B32A32F)
         {
             multiplier = 16;
         }
