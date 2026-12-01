@@ -287,34 +287,28 @@ void tePushWindowEvents()
             
         if (j.type == JS_EVENT_BUTTON)
         {
-            if (j.number == win.gamePad.buttonA && j.value > 0)
+            if (j.number == win.gamePad.buttonA && j.value > 0 && IncEventIndex())
             {
-                IncEventIndex();
                 win.events[ win.eventIndex ].type = teWindowEvent::Type::GamePadButtonA;
             }
-            else if (j.number == win.gamePad.buttonB && j.value > 0)
+            else if (j.number == win.gamePad.buttonB && j.value > 0 && IncEventIndex())
             {
-                IncEventIndex();
                 win.events[ win.eventIndex ].type = teWindowEvent::Type::GamePadButtonB;
             }
-            else if (j.number == win.gamePad.buttonX && j.value > 0)
+            else if (j.number == win.gamePad.buttonX && j.value > 0 && IncEventIndex())
             {
-                IncEventIndex();
                 win.events[ win.eventIndex ].type = teWindowEvent::Type::GamePadButtonX;
             }
-            else if (j.number == win.gamePad.buttonY && j.value > 0)
+            else if (j.number == win.gamePad.buttonY && j.value > 0 && IncEventIndex())
             {
-                IncEventIndex();
                 win.events[ win.eventIndex ].type = teWindowEvent::Type::GamePadButtonY;
             }
-            else if (j.number == win.gamePad.buttonStart && j.value > 0)
+            else if (j.number == win.gamePad.buttonStart && j.value > 0 && IncEventIndex())
             {
-                IncEventIndex();
                 win.events[ win.eventIndex ].type = teWindowEvent::Type::GamePadButtonStart;
             }
-            else if (j.number == win.gamePad.buttonBack && j.value > 0)
+            else if (j.number == win.gamePad.buttonBack && j.value > 0 && IncEventIndex())
             {
-                IncEventIndex();
                 win.events[ win.eventIndex ].type = teWindowEvent::Type::GamePadButtonBack;
             }
             else
@@ -357,27 +351,23 @@ void tePushWindowEvents()
             }
             else if (j.number == win.gamePad.dpadXaxis)
             {
-                if (j.value > 0)
+                if (j.value > 0 && IncEventIndex())
                 {
-                    IncEventIndex();
                     win.events[ win.eventIndex ].type = teWindowEvent::Type::GamePadButtonDPadRight;
                 }
-                if (j.value < 0)
+                if (j.value < 0 && IncEventIndex())
                 {
-                    IncEventIndex();
                     win.events[ win.eventIndex ].type = teWindowEvent::Type::GamePadButtonDPadLeft;
                 }
             }
             else if (j.number == win.gamePad.dpadYaxis)
             {
-                if (j.value < 0)
+                if (j.value < 0 && IncEventIndex())
                 {
-                    IncEventIndex();
                     win.events[ win.eventIndex ].type = teWindowEvent::Type::GamePadButtonDPadUp;
                 }
-                if (j.value > 0)
+                if (j.value > 0 && IncEventIndex())
                 {
-                    IncEventIndex();
                     win.events[ win.eventIndex ].type = teWindowEvent::Type::GamePadButtonDPadDown;
                 }
             }
@@ -409,7 +399,7 @@ static void InitGamePad()
                 return;
             }
 
-            char name[ 128 ];
+            char name[ 128 ] = {};
             ioctl( fd, JSIOCGNAME( 128 ), name );
 
             int version;
