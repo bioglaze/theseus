@@ -32,8 +32,8 @@ struct LightTiler
     Vec4 pointLightColors[ MaxLights ]; // .w is intensity
     unsigned pointLightOwners[ LightTiler::MaxLights ];
     Vec4 spotLightCenterAndRadius[ MaxLights ];
-    Vec4 spotLightColors[ MaxLights ];
-    Vec4 spotLightParams[ MaxLights ]; // direction, cone angle.
+    Vec4 spotLightColors[ MaxLights ]; // .w is intensity
+    Vec4 spotLightParams[ MaxLights ]; // direction, cosine of cone angle.
 } gLightTiler;
 
 struct LightImpl
@@ -207,7 +207,18 @@ float* tePointLightAccessIntensity( unsigned goIndex )
     }
 
     return &gLightTiler.pointLightColors[ tilerIndex ].w;
+}
 
+float* teSpotLightAccessIntensity( unsigned goIndex )
+{
+    unsigned tilerIndex = spotLights[ goIndex ].tilerIndex;
+
+    if (tilerIndex >= LightTiler::MaxLights)
+    {
+        return nullptr;
+    }
+
+    return &gLightTiler.spotLightColors[ tilerIndex ].w;
 }
 
 float* tePointLightAccessColor( unsigned goIndex )

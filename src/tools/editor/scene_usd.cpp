@@ -116,7 +116,7 @@ void LoadUsdScene( teScene& scene, const char* path, int outEntityTypes[], char*
 
             if (currentLightIsPointLight)
             {
-                tePointLightSetParams( sceneGos[ goIndex - 1 ].index, 2, color, 1.0f );
+                tePointLightSetParams( sceneGos[ goIndex - 1 ].index, 2, color, intensity );
             }
 
             if (currentLightIsSpotLight)
@@ -139,11 +139,13 @@ void LoadUsdScene( teScene& scene, const char* path, int outEntityTypes[], char*
 
             if (currentLightIsPointLight)
             {
-                Vec3 color = Vec3( tePointLightAccessColor( sceneGos[ goIndex - 1 ].index )[ 0 ], tePointLightAccessColor( sceneGos[ goIndex - 1 ].index )[ 1 ], tePointLightAccessColor( sceneGos[ goIndex - 1 ].index )[ 2 ] );
-                tePointLightSetParams( sceneGos[ goIndex - 1 ].index, *tePointLightAccessRadius( sceneGos[ goIndex - 1 ].index ), color, intensity );
+                *tePointLightAccessIntensity( sceneGos[ goIndex - 1 ].index ) = intensity;
             }
 
-            // TODO spotlight
+            if (currentLightIsSpotLight)
+            {
+                *teSpotLightAccessIntensity( sceneGos[ goIndex - 1 ].index ) = intensity;
+            }
         }
         else if (strstr( line, "float inputs:radius =" ))
         {
@@ -154,9 +156,15 @@ void LoadUsdScene( teScene& scene, const char* path, int outEntityTypes[], char*
             char skip2[ 255 ] = {};
             char skip3[ 255 ] = {};
             sscanf( line, "%254s %254s %254s %f)", skip1, skip2, skip3, &radius );
+            
             if (currentLightIsPointLight)
             {
                 *tePointLightAccessRadius( sceneGos[ goIndex - 1 ].index ) = radius;
+            }
+
+            if (currentLightIsSpotLight)
+            {
+                *teSpotLightAccessRadius( sceneGos[ goIndex - 1 ].index ) = radius;
             }
         }
         else if (strstr( line, "#usda 1.0" ))
