@@ -148,8 +148,9 @@ void teSceneRemove( const teScene& scene, unsigned gameObjectIndex )
     {
         if (scenes[ scene.index ].gameObjects[ i ] == gameObjectIndex)
         {
-            if (teGameObjectGetComponents( scenes[ scene.index ].gameObjects[ gameObjectIndex ] ) & teComponent::PointLight)
+            if (teGameObjectGetComponents( gameObjectIndex ) & teComponent::PointLight)
             {
+                tePrint( "removing point light\n" );
                 RemovePointLight( gameObjectIndex );
             }
 
