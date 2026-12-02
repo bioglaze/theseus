@@ -30,6 +30,7 @@ struct LightTiler
 
     Vec4 pointLightCenterAndRadius[ MaxLights ];
     Vec4 pointLightColors[ MaxLights ]; // .w is intensity
+    unsigned pointLightOwners[ LightTiler::MaxLights ];
     Vec4 spotLightCenterAndRadius[ MaxLights ];
     Vec4 spotLightColors[ MaxLights ];
     Vec4 spotLightParams[ MaxLights ]; // direction, cone angle.
@@ -75,30 +76,48 @@ teBuffer GetLightIndexBuffer()
 
 void AddPointLight( unsigned index )
 {
-    pointLights[ index ].tilerIndex = gCurrentPointTilerIndex++;
+    if (gCurrentPointTilerIndex <= LightTiler::MaxLights)
+    {
+        pointLights[ index ].tilerIndex = gCurrentPointTilerIndex;
+        gLightTiler.pointLightOwners[ gCurrentPointTilerIndex ] = index;
+        ++gCurrentPointTilerIndex;
+    }
+    else
+    {
+        tePrint( "AddPointLight: too many point lights, capped to %u!\n", LightTiler::MaxLights );
+    }
 }
 
 void RemovePointLight( unsigned index )
 {
-    --gCurrentPointTilerIndex;
+    const unsigned removedSlot = pointLights[ index ].tilerIndex;
 
-    gLightTiler.pointLightCenterAndRadius[ pointLights[ index ].tilerIndex ] = gLightTiler.pointLightCenterAndRadius[ gCurrentPointTilerIndex ];
-    gLightTiler.pointLightColors[ pointLights[ index ].tilerIndex ] = gLightTiler.pointLightColors[ gCurrentPointTilerIndex ];
-
-    for (int i = 10000 - 1; i >= 0; --i)
+    if (removedSlot >= gCurrentPointTilerIndex)
     {
-        if (pointLights[ i ].tilerIndex != LightTiler::MaxLights)
-        {
-            pointLights[ i ].tilerIndex = LightTiler::MaxLights;
-            gLightTiler.pointLightColors[ pointLights[ index ].tilerIndex ].w = gLightTiler.pointLightColors[ pointLights[ i ].tilerIndex ].w;
-            return;
-        }
+        return;
     }
+
+    const unsigned lastSlot = --gCurrentPointTilerIndex;
+    gLightTiler.pointLightCenterAndRadius[ removedSlot ] = gLightTiler.pointLightCenterAndRadius[ lastSlot ];
+    gLightTiler.pointLightColors[ removedSlot ] = gLightTiler.pointLightColors[ lastSlot ];
+
+    const unsigned movedGO = gLightTiler.pointLightOwners[ lastSlot ];
+    pointLights[ movedGO ].tilerIndex = removedSlot;
+    gLightTiler.pointLightOwners[ removedSlot ] = movedGO;
+
+    pointLights[ index ].tilerIndex = LightTiler::MaxLights;
 }
 
 void AddSpotLight( unsigned index )
 {
-    spotLights[ index ].tilerIndex = gCurrentSpotTilerIndex++;
+    if (gCurrentSpotTilerIndex <= LightTiler::MaxLights)
+    {
+        spotLights[ index ].tilerIndex = gCurrentSpotTilerIndex++;
+    }
+    else
+    {
+        tePrint( "AddSpotLight: too many spot lights, capped to %u!\n", LightTiler::MaxLights );
+    }
 }
 
 unsigned GetPointLightCount()
