@@ -103,6 +103,15 @@ void LoadUsdScene( teScene& scene, const char* path, int outEntityTypes[], char*
             teGameObjectAddComponent( sceneGos[ goIndex - 1 ].index, teComponent::PointLight );
             tePointLightSetParams( sceneGos[ goIndex - 1 ].index, 2, Vec3( 1, 1, 1 ), intensity );
             currentLightIsPointLight = true;
+            currentLightIsSpotLight = false;
+        }
+        else if (strstr( line, "def SpotLight" ))
+        {
+            assert( goIndex != 0 );
+
+            teGameObjectAddComponent( sceneGos[ goIndex - 1 ].index, teComponent::SpotLight );
+            currentLightIsPointLight = false;
+            currentLightIsSpotLight = true;
         }
         else if (strstr( line, "color3f" ))
         {
@@ -165,6 +174,21 @@ void LoadUsdScene( teScene& scene, const char* path, int outEntityTypes[], char*
             if (currentLightIsSpotLight)
             {
                 *teSpotLightAccessRadius( sceneGos[ goIndex - 1 ].index ) = radius;
+            }
+        }
+        else if (strstr( line, "float coneAngle =" ))
+        {
+            assert( goIndex != 0 );
+
+            float coneAngle = 45.0f;
+            char skip1[ 255 ] = {};
+            char skip2[ 255 ] = {};
+            char skip3[ 255 ] = {};
+            sscanf( line, "%254s %254s %254s %f)", skip1, skip2, skip3, &coneAngle );
+
+            if (currentLightIsSpotLight)
+            {
+                *teSpotLightAccessConeAngle( sceneGos[ goIndex - 1 ].index ) = coneAngle;
             }
         }
         else if (strstr( line, "#usda 1.0" ))
@@ -401,6 +425,19 @@ void SaveUsdScene( const teScene& scene, const char* path, int entityTypes[], ch
             fprintf( outFile, "        float inputs:intensity = %f\n", intensity );
             fprintf( outFile, "        color3f inputs:color = (%f, %f, %f)\n", color.x, color.y, color.z );
             fprintf( outFile, "        float inputs:radius = %f\n    }\n", radius );
+        }
+
+        if ((teGameObjectGetComponents( sceneGo ) & teComponent::SpotLight) != 0)
+        {
+            float* color = teSpotLightAccessColor( sceneGo );
+            float intensity = *teSpotLightAccessIntensity( sceneGo );
+            float coneAngleDeg = 45;//*teSpotLightAccessConeAngle( sceneGo ); // TODO: convert to degrees
+            float coneSoftness = 0.2f;
+            fprintf( outFile, "\n    def SpotLight \"Light\"\n    {\n" );
+            fprintf( outFile, "        float intensity = %f\n", intensity );
+            fprintf( outFile, "        color3f color = (%f, %f, %f)\n", color[ 0 ], color[ 1 ], color[ 2 ] );
+            fprintf( outFile, "        float coneAngle = %f\n    }\n", coneAngleDeg );
+            fprintf( outFile, "        float coneSoftness = %f\n    }\n", coneSoftness );
         }
 
         const char transformEnd[] = { "}\n\n" };

@@ -228,9 +228,25 @@ float4 standardPS( VSOutput vsOut ) : SV_Target
         float4 spotParams = vk::RawBufferLoad < float4 > (pushConstants.spotLightParamBuf + 16 * lightIndex);
         float3 spotLightDir = spotParams.xyz;
     
+        const float3 vecToLight = normalize( centerAndRadius.xyz - vsOut.positionWS.xyz );
+        const float spotAngle = dot( -spotParams.xyz, vecToLight );
+        const float cosineOfConeAngle = abs( spotParams.w );
+
+        float cutOff = cosineOfConeAngle;
+        float outerCutOff = cutOff - 0.1f;
+
+        float theta     = spotAngle;
+        float epsilon   = cutOff - outerCutOff;
+        float attenuation = saturate( (theta - outerCutOff) / epsilon);
+
+        const float3 vecToLightVS = (mul( uniforms.worldToView, float4( centerAndRadius.xyz, 1.0f ) )).xyz - vsOut.positionVS.xyz;
+
+        const float3 iL = normalize( vecToLightVS );
+
+        //const float dotNL = saturate( dot( N, iL ) );            
 
         float4 spotLightColor = vk::RawBufferLoad < float4 > (pushConstants.spotLightColorBuf + 16 * lightIndex);
-        accumDiffuse.rgb += spotLightColor.rgb;
+        accumDiffuse.rgb += /*dotNL */ spotLightColor.rgb * attenuation;
     }
 
     float3 ambient = float3( 0.2, 0.2, 0.2 );
