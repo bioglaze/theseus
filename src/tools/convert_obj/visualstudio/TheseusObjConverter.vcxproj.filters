@@ -50,6 +50,12 @@
     <ClCompile Include="..\..\..\thirdparty\meshoptimizer\vfetchoptimizer.cpp">
       <Filter>meshoptimizer</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\thirdparty\meshoptimizer\tangentspace.cpp">
+      <Filter>meshoptimizer</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\thirdparty\meshoptimizer\remesher.cpp">
+      <Filter>meshoptimizer</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="meshoptimizer">
