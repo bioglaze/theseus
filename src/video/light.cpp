@@ -76,7 +76,7 @@ teBuffer GetLightIndexBuffer()
 
 void AddPointLight( unsigned index )
 {
-    if (gCurrentPointTilerIndex <= LightTiler::MaxLights)
+    if (gCurrentPointTilerIndex < LightTiler::MaxLights)
     {
         pointLights[ index ].tilerIndex = gCurrentPointTilerIndex;
         gLightTiler.pointLightOwners[ gCurrentPointTilerIndex ] = index;
@@ -110,7 +110,7 @@ void RemovePointLight( unsigned index )
 
 void AddSpotLight( unsigned index )
 {
-    if (gCurrentSpotTilerIndex <= LightTiler::MaxLights)
+    if (gCurrentSpotTilerIndex < LightTiler::MaxLights)
     {
         spotLights[ index ].tilerIndex = gCurrentSpotTilerIndex++;
     }

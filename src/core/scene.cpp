@@ -270,6 +270,22 @@ void teDrawQuad( const teShader& shader, teTexture2D texture, const ShaderParams
 
 static void RenderMeshes( const teScene& scene, teBlendMode blendMode, unsigned shadowMapIndex, const teShader* overrideShader, unsigned cameraGOIndex )
 {
+    unsigned width, height;
+    RendererGetSize( width, height );
+
+    Vec4 lightDir;
+    lightDir.x = scenes[ scene.index ].directionalLightDirection.x;
+    lightDir.y = scenes[ scene.index ].directionalLightDirection.y;
+    lightDir.z = scenes[ scene.index ].directionalLightDirection.z;
+
+    Matrix lightDirToVS;
+    Vec3 lightDirWS = Vec3( lightDir.x, lightDir.y, lightDir.z );
+    Vec3 lightDirVS;
+    Matrix::TransformDirection( lightDirWS, teTransformGetMatrix( cameraGOIndex ), &lightDirVS );
+    lightDir.x = lightDirVS.x;
+    lightDir.y = lightDirVS.y;
+    lightDir.z = lightDirVS.z;
+
     for (unsigned gameObjectIndex = 0; gameObjectIndex < MaxSceneGameObjects; ++gameObjectIndex)
     {
         if (scenes[ scene.index ].gameObjects[ gameObjectIndex ] == 0 ||
@@ -295,22 +311,6 @@ static void RenderMeshes( const teScene& scene, teBlendMode blendMode, unsigned 
         Matrix localToWorld = teTransformGetMatrix( scenes[ scene.index ].gameObjects[ gameObjectIndex ] );
 
         const teMesh* mesh = teMeshRendererGetMesh( scenes[ scene.index ].gameObjects[ gameObjectIndex ] );
-
-        unsigned width, height;
-        RendererGetSize( width, height );
-
-        Vec4 lightDir;
-        lightDir.x = scenes[ scene.index ].directionalLightDirection.x;
-        lightDir.y = scenes[ scene.index ].directionalLightDirection.y;
-        lightDir.z = scenes[ scene.index ].directionalLightDirection.z;
-
-        Matrix lightDirToVS;
-        Vec3 lightDirWS = Vec3( lightDir.x, lightDir.y, lightDir.z );
-        Vec3 lightDirVS;
-        Matrix::TransformDirection( lightDirWS, teTransformGetMatrix( cameraGOIndex ), &lightDirVS );
-        lightDir.x = lightDirVS.x;
-        lightDir.y = lightDirVS.y;
-        lightDir.z = lightDirVS.z;
 
         for (unsigned subMeshIndex = 0; subMeshIndex < teMeshGetSubMeshCount( mesh ); ++subMeshIndex)
         {
