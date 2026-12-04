@@ -696,30 +696,42 @@ void Tick()
 
     if (collisionDetection && teScenePointInsideAABB( gResources.scene, cameraPos, aabbHeight ))
     {
-        teTransformSetLocalPosition( gResources.camera3d.index, oldCameraPos );
-        teTransformMoveForward( gResources.camera3d.index, gInput.moveDir.z * (float)gGameState.dt * speed, false, fpsCamera, true );
-        cameraPos = teTransformGetLocalPosition( gResources.camera3d.index );
-        
-        if (teScenePointInsideAABB( gResources.scene, cameraPos, aabbHeight ))
+        const float maxStepHeight = 1.0f;
+        bool resolved = false;
+        float eyeHeight = -1.0f;
+
+        // Try to teleport on top of the AABB if it's not too high.
+        if (aabbHeight - (oldCameraPos.y - eyeHeight) <= maxStepHeight)
         {
-            // Try to teleport on top of the AABB if it's not too high.
-            printf("height: %f\n", aabbHeight);
-            teTransformMoveForward( gResources.camera3d.index, 0.01f/*gInput.moveDir.z * (float)gGameState.dt * speed*/, true, fpsCamera, false );
-            teTransformMoveUp( gResources.camera3d.index, aabbHeight + 0.01f );
+            Vec3 steppedPos = cameraPos;
+            steppedPos.y = aabbHeight + 0.01f - eyeHeight;
+            float unused;
+
+            if (!teScenePointInsideAABB( gResources.scene, steppedPos, unused ))
+            {
+                teTransformSetLocalPosition( gResources.camera3d.index, steppedPos );
+                resolved = true;
+            }
+        }
+
+        if (!resolved)
+        {
+            // Slide: try moving along one axis at a time.
+            teTransformSetLocalPosition( gResources.camera3d.index, oldCameraPos );
+            teTransformMoveForward( gResources.camera3d.index, gInput.moveDir.z * (float)gGameState.dt * speed, false, fpsCamera, true );
+            cameraPos = teTransformGetLocalPosition( gResources.camera3d.index );
 
             if (teScenePointInsideAABB( gResources.scene, cameraPos, aabbHeight ))
             {
                 teTransformSetLocalPosition( gResources.camera3d.index, oldCameraPos );
                 teTransformMoveForward( gResources.camera3d.index, gInput.moveDir.z * (float)gGameState.dt * speed, true, fpsCamera, false );
                 cameraPos = teTransformGetLocalPosition( gResources.camera3d.index );
+
                 if (teScenePointInsideAABB( gResources.scene, cameraPos, aabbHeight ))
                 {
                     teTransformSetLocalPosition( gResources.camera3d.index, oldCameraPos );
                 }
             }
-        }
-        else
-        {
         }
     }
 
