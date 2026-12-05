@@ -116,6 +116,7 @@ void teCameraSetProjection( unsigned index, float fovDegrees, float aspect, floa
     cameras[ index ].nearDepth = nearDepth;
     cameras[ index ].farDepth = farDepth;
     cameras[ index ].projection.MakeProjection( cameras[ index ].fovDegrees, cameras[ index ].aspect, cameras[ index ].nearDepth, cameras[ index ].farDepth );
+    cameras[ index ].projectionType = teProjectionType::Perspective;
     FrustumSetProjection( index, fovDegrees, aspect, nearDepth, farDepth );
 }
 
@@ -128,6 +129,7 @@ void teCameraSetProjection( unsigned index, float left, float right, float botto
     cameras[ index ].nearDepth = aNear;
     cameras[ index ].farDepth = aFar;
     cameras[ index ].projection.MakeProjection( left, right, bottom, top, aNear, aFar );
+    cameras[ index ].projectionType = teProjectionType::Orthographic;
     FrustumSetProjection( index, left, right, bottom, top, aNear, aFar );
 }
 

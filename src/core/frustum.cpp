@@ -68,8 +68,8 @@ void FrustumSetProjection( int index, float aLeft, float aRight, float aBottom, 
     fi.zNear = aNear;
     fi.zFar  = aFar;
     
-    fi.nearHeight = aTop - aBottom;
-    fi.nearWidth  = aRight - aLeft;
+    fi.nearHeight = (aTop - aBottom) * 0.5f;
+    fi.nearWidth  = (aRight - aLeft) * 0.5f;
     fi.farHeight  = fi.nearHeight;
     fi.farWidth   = fi.nearWidth;
 }
