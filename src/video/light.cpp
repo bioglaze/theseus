@@ -152,8 +152,10 @@ void teSpotLightSetParams( unsigned goIndex, Vec3& position, const Vec3& color, 
         return;
     }
 
+    float intensity = gLightTiler.spotLightColors[ tilerIndex ].w;
+    
     gLightTiler.spotLightCenterAndRadius[ tilerIndex ] = Vec4( position.x, position.y, position.z, falloffRadius );
-    gLightTiler.spotLightColors[ tilerIndex ] = Vec4( color.x, color.y, color.z, 1 );
+    gLightTiler.spotLightColors[ tilerIndex ] = Vec4( color.x, color.y, color.z, intensity );
     gLightTiler.spotLightParams[ tilerIndex ] = Vec4( direction.x, direction.y, direction.z, (float)cos( coneAngleDegrees * 3.14159265f / 180.0f ) );
 }
 

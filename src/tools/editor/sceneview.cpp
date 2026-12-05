@@ -372,7 +372,8 @@ void GetColliders( unsigned screenX, unsigned screenY, bool skipGizmo, int& outC
         {
             unsigned goIndex = teSceneGetGameObjectIndex( sceneView.scene, i );
 
-            if (goIndex != 0 && goIndex != sceneView.translateGizmoGo.index && goIndex != sceneView.camera3d.index && teGameObjectGetComponents( goIndex ) & teComponent::PointLight)
+            if (goIndex != 0 && goIndex != sceneView.translateGizmoGo.index && goIndex != sceneView.camera3d.index &&
+                ( (teGameObjectGetComponents( goIndex ) & teComponent::PointLight) || (teGameObjectGetComponents( goIndex ) & teComponent::SpotLight)))
             {
                 Vec3 screenPoint;
                 bool isFront = teCameraGetScreenPoint( sceneView.camera3d.index, teTransformGetLocalPosition( goIndex ), (float)sceneView.width, (float)sceneView.height, screenPoint );
