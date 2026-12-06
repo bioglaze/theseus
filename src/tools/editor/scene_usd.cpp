@@ -240,7 +240,7 @@ void LoadUsdScene( teScene& scene, const char* path, int outEntityTypes[], char*
                 len = 1;
             }
 
-            assert( len < 100 );
+            assert( len <= 25 );
             entityTarget[ len - 1 ] = 0;
             strcpy( outEntityTargets[ sceneGos[ goIndex - 1 ].index ], entityTarget );
         }

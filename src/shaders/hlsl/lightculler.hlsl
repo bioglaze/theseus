@@ -151,7 +151,7 @@ void cullLights( uint3 globalIdx : SV_DispatchThreadID, uint3 localIdx : SV_Grou
                     // and put the index of this light into the list
                     uint dstIdx = 0;
                     InterlockedAdd( ldsLightIdxCounter, 1, dstIdx );
-                    if (dstIdx < MAX_NUM_LIGHTS_PER_TILE)
+                    if (dstIdx < uniforms.maxLightsPerTile)
                     {
                         ldsLightIdx[ dstIdx ] = il;
                     }
@@ -194,7 +194,7 @@ void cullLights( uint3 globalIdx : SV_DispatchThreadID, uint3 localIdx : SV_Grou
                     // and put the index of this light into the list
                     uint dstIdx = 0;
                     InterlockedAdd( ldsLightIdxCounter, 1, dstIdx );
-                    if (dstIdx < MAX_NUM_LIGHTS_PER_TILE)
+                    if (dstIdx < uniforms.maxLightsPerTile)
                     {
                         ldsLightIdx[ dstIdx ] = jl;
                     }

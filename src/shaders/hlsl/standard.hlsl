@@ -229,24 +229,29 @@ float4 standardPS( VSOutput vsOut ) : SV_Target
         float3 spotLightDir = spotParams.xyz;
     
         const float3 vecToLight = normalize( centerAndRadius.xyz - vsOut.positionWS.xyz );
-        const float spotAngle = dot( -spotParams.xyz, vecToLight );
-        const float cosineOfConeAngle = abs( spotParams.w );
 
-        float cutOff = cosineOfConeAngle;
-        float outerCutOff = cutOff - 0.1f;
+        const float3 vecToLightWS = centerAndRadius.xyz - vsOut.positionWS.xyz;
+        const float lightDistance = length( vecToLightWS );        
 
-        float theta     = spotAngle;
-        float epsilon   = cutOff - outerCutOff;
-        float attenuation = saturate( (theta - outerCutOff) / epsilon);
+        if (lightDistance < centerAndRadius.w)
+        {
+            const float spotAngle = dot( -spotParams.xyz, vecToLight );
+            const float cosineOfConeAngle = abs( spotParams.w );
 
-        const float3 vecToLightVS = (mul( uniforms.worldToView, float4( centerAndRadius.xyz, 1.0f ) )).xyz - vsOut.positionVS.xyz;
+            float cutOff = cos( 12.0f * 3.14159 / 180.0f ); //cosineOfConeAngle;
+            float outerCutOff = cos( 17.0f * 3.14159 / 180.0f ); //cutOff - 0.1f;
 
-        const float3 iL = normalize( vecToLightVS );
+            float theta     = spotAngle;
+            float epsilon   = cutOff - outerCutOff;
+            float attenuation = saturate( (theta - outerCutOff) / epsilon);
 
-        //const float dotNL = saturate( dot( N, iL ) );            
+            //const float3 vecToLightVS = (mul( uniforms.worldToView, float4( centerAndRadius.xyz, 1.0f ) )).xyz - vsOut.positionVS.xyz;
+            //const float3 iL = normalize( vecToLightVS );
+            //const float dotNL = saturate( dot( N, iL ) );            
 
-        float4 spotLightColor = vk::RawBufferLoad < float4 > (pushConstants.spotLightColorBuf + 16 * lightIndex);
-        accumDiffuse.rgb += /*dotNL */ spotLightColor.rgb * attenuation;
+            float4 spotLightColor = vk::RawBufferLoad < float4 > (pushConstants.spotLightColorBuf + 16 * lightIndex);
+            accumDiffuse.rgb += /*dotNL */ spotLightColor.rgb * attenuation;
+        }
     }
 
     float3 ambient = float3( 0.2, 0.2, 0.2 );
