@@ -153,7 +153,7 @@ fragment float4 standardPS( ColorInOut in [[stage_in]], texture2d<float, access:
     float shadow = VSM( surfaceDistToLight, in.projCoord, shadowMap, uniforms );
 
     float2 normalTex = normalMap.sample( sampler0, in.uv ).xy * 2 - 1;
-    float3 normalTS = float3( normalTex.x, normalTex.y, sqrt( 1 - normalTex.x * normalTex.x - normalTex.y * normalTex.y ) );
+    float3 normalTS = float3( normalTex.x, normalTex.y, sqrt( saturate( 1 - normalTex.x * normalTex.x - normalTex.y * normalTex.y ) ) );
     float3 normalVS = tangentSpaceTransform( normalize( in.tangentVS ), normalize( in.bitangentVS ), normalize( in.normalVS ), normalTS.xyz );
     
     float roughness = roughnessMap.sample( sampler0, in.uv ).r;
@@ -193,7 +193,7 @@ fragment float4 standardPS( ColorInOut in [[stage_in]], texture2d<float, access:
     // Point lights
     while (nextLightIndex != LIGHT_INDEX_BUFFER_SENTINEL)
     {
-        const int lightIndex = nextLightIndex;
+        const uint lightIndex = nextLightIndex;
         index++;
         nextLightIndex = lightIndexBuf[ index ];
 
@@ -230,7 +230,7 @@ fragment float4 standardPS( ColorInOut in [[stage_in]], texture2d<float, access:
     
     while (nextLightIndex != LIGHT_INDEX_BUFFER_SENTINEL)
     {
-        const int lightIndex = nextLightIndex;
+        const uint lightIndex = nextLightIndex;
         ++index;
         nextLightIndex = lightIndexBuf[ index ];
 
@@ -240,17 +240,24 @@ fragment float4 standardPS( ColorInOut in [[stage_in]], texture2d<float, access:
         float4 spotLightCenterAndRadius = spotLightBufferCenterAndRadius[ lightIndex ];
 
         const float3 vecToLight = normalize( spotLightCenterAndRadius.xyz - in.positionWS.xyz );
-        const float spotAngle = dot( -spotParams.xyz, vecToLight );
-        const float cosineOfConeAngle = abs( spotParams.w );
 
-        float cutOff = cosineOfConeAngle;
-        float outerCutOff = cutOff - 0.1f;
+        const float3 vecToLightWS = spotLightCenterAndRadius.xyz - in.positionWS.xyz;
+        const float lightDistance = length( vecToLightWS );        
 
-        float theta     = spotAngle;
-        float epsilon   = cutOff - outerCutOff;
-        float attenuation = saturate( (theta - outerCutOff) / epsilon);
+        if (lightDistance < spotLightCenterAndRadius.w)
+        {
+            const float spotAngle = dot( -spotParams.xyz, vecToLight );
+            const float cosineOfConeAngle = abs( spotParams.w );
 
-        accumDiffuse.rgb += spotLightColor.rgb * attenuation;
+            float cutOff = cosineOfConeAngle;
+            float outerCutOff = cutOff - 0.1f;
+
+            float theta     = spotAngle;
+            float epsilon   = cutOff - outerCutOff;
+            float attenuation = saturate( (theta - outerCutOff) / epsilon);
+
+            accumDiffuse.rgb += spotLightColor.rgb * attenuation;
+        }
     }
 
     float3 ambient = float3( 0.2, 0.2, 0.2 );
