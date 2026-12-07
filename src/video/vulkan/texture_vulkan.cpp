@@ -48,7 +48,8 @@ static unsigned GetMipLevelCount( unsigned width, unsigned height ) noexcept
 
 unsigned GetMemoryUsage( unsigned width, unsigned height, VkFormat format )
 {
-    if (format == VK_FORMAT_BC1_RGB_SRGB_BLOCK || format == VK_FORMAT_BC1_RGB_UNORM_BLOCK)
+    if (format == VK_FORMAT_BC1_RGB_SRGB_BLOCK || format == VK_FORMAT_BC1_RGB_UNORM_BLOCK ||
+        format == VK_FORMAT_BC1_RGBA_UNORM_BLOCK || format == VK_FORMAT_BC1_RGBA_SRGB_BLOCK)
     {
         return (width * height * 4) / 8;
     }
@@ -96,11 +97,11 @@ void GetFormat( teTextureFormat format, VkFormat& outFormat )
 {
     if (format == teTextureFormat::BC1)
     {
-        outFormat = VK_FORMAT_BC1_RGB_UNORM_BLOCK;
+        outFormat = VK_FORMAT_BC1_RGBA_UNORM_BLOCK;
     }
     else if (format == teTextureFormat::BC1_SRGB)
     {
-        outFormat = VK_FORMAT_BC1_RGB_SRGB_BLOCK;
+        outFormat = VK_FORMAT_BC1_RGBA_SRGB_BLOCK;
     }
     else if (format == teTextureFormat::BC2)
     {
@@ -505,7 +506,8 @@ static void CopyMipmapsFromDDS( teTextureImpl& tex, VkFormat format, unsigned fa
             const int32_t mipHeight = Max2( tex.height >> mipLevel, 1 );
 
             VkDeviceSize bcBlockSize = (format == VK_FORMAT_BC1_RGB_UNORM_BLOCK || format == VK_FORMAT_BC1_RGB_SRGB_BLOCK ||
-                                              format == VK_FORMAT_BC4_SNORM_BLOCK || format == VK_FORMAT_BC4_UNORM_BLOCK) ? 8 : 16;
+                                        format == VK_FORMAT_BC1_RGBA_UNORM_BLOCK || format == VK_FORMAT_BC1_RGBA_SRGB_BLOCK ||
+                                        format == VK_FORMAT_BC4_SNORM_BLOCK || format == VK_FORMAT_BC4_UNORM_BLOCK) ? 8 : 16;
 
             if (format == VK_FORMAT_R32G32_SFLOAT)
             {
