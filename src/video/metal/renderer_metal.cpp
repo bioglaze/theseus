@@ -130,6 +130,7 @@ struct Renderer
     teBuffer lineVertexBuffer;
     unsigned lineCount = 0;
 
+    MTL::PixelFormat currentColorFormat;
     bool isRenderingToTexture = false;
     unsigned frameIndex = 0;
 
@@ -462,7 +463,6 @@ void UpdateUBO( const float localToClip[ 16 ], const float localToShadowClip[ 16
     uint8_t* bufferPointer = (uint8_t*)(uniformBuffer->contents()) + renderer.frameResources[ renderer.frameIndex ].uboOffset;
 
     memcpy( bufferPointer, &uboStruct, sizeof( PerObjectUboStruct ) );
-    uniformBuffer->didModifyRange( NS::Range::Make( renderer.frameResources[ renderer.frameIndex ].uboOffset, sizeof( PerObjectUboStruct ) ) );
 }
 
 void teBeginFrame()
@@ -487,6 +487,9 @@ teTextureFormat GetSwapchainColorFormat()
 
 void teEndFrame()
 {
+    MTL::Buffer* ubo = renderer.frameResources[ renderer.frameIndex ].uniformBuffer;
+    ubo->didModifyRange( NS::Range::Make( 0, renderer.frameResources[ renderer.frameIndex ].uboOffset ) );
+
     renderer.frameResources[ renderer.frameIndex ].commandBuffer->presentDrawable( gDrawable );
 
     AddCompletedHandler();
@@ -528,6 +531,9 @@ void BeginRendering( teTexture2D& color, teTexture2D& depth, teClearFlag clearFl
     {
         tePrint( "BeginRendering got unhandled color/depth case, render pass will not be set correctly!\n" );
     }
+
+    renderer.renderEncoder->setFrontFacingWinding( MTL::WindingClockwise );
+    renderer.currentColorFormat = (renderer.isRenderingToTexture ? renderer.renderPassDescriptorFBO : renderPassDescriptor)->colorAttachments()->object( 0 )->texture()->pixelFormat();
 }
 
 void EndRendering( teTexture2D& color, teTexture2D& depth )
@@ -709,7 +715,7 @@ void Draw( const teShader& shader, unsigned positionOffset, unsigned uvOffset, u
     
     renderer.renderEncoder->setFragmentSamplerState( GetSampler( sampler ), 0 );
 
-    MTL::PixelFormat colorFormat = (renderer.isRenderingToTexture ? renderer.renderPassDescriptorFBO : renderPassDescriptor)->colorAttachments()->object( 0 )->texture()->pixelFormat();
+    MTL::PixelFormat colorFormat = renderer.currentColorFormat;
     MTL::PixelFormat depthFormat;
     if (renderer.isRenderingToTexture)
     {
@@ -724,7 +730,6 @@ void Draw( const teShader& shader, unsigned positionOffset, unsigned uvOffset, u
     const int psoIndex = GetPSO( teShaderGetVertexProgram( shader ), teShaderGetPixelProgram( shader ), blendMode, topology, colorFormat, depthFormat, false );
 
     renderer.renderEncoder->setRenderPipelineState( renderer.psos[ psoIndex ].pso );
-    renderer.renderEncoder->setFrontFacingWinding( MTL::WindingClockwise );
     renderer.renderEncoder->setCullMode( (MTL::CullMode)cullMode );
 
     if (depthMode == teDepthMode::LessOrEqualWriteOn)
