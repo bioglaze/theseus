@@ -499,7 +499,7 @@ void SetImageLayout( VkCommandBuffer cmdbuffer, VkImage image, VkImageAspectFlag
 
     if (imageMemoryBarrier.dstAccessMask == VK_ACCESS_SHADER_READ_BIT)
     {
-        destStageFlags = VK_PIPELINE_STAGE_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
+        destStageFlags = VK_PIPELINE_STAGE_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT | VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT;
     }
 
     if (imageMemoryBarrier.dstAccessMask == VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT)
@@ -553,6 +553,8 @@ static void CreateStagingTexture( unsigned index )
 
 void UpdateStagingTexture( const uint8_t* src, unsigned width, unsigned height, VkFormat format, unsigned index )
 {
+    teAssert( index < 6 );
+    
     if (width > 4096)
     {
         tePrint( "UpdateStagingTexture got width %u, clamped to 4096!\n", width );
@@ -1030,7 +1032,7 @@ void CreateInstance()
         PFN_vkCreateDebugUtilsMessengerEXT dbgCreateDebugUtilsMessenger = (PFN_vkCreateDebugUtilsMessengerEXT)vkGetInstanceProcAddr( renderer.instance, "vkCreateDebugUtilsMessengerEXT" );
         VkDebugUtilsMessengerCreateInfoEXT dbg_messenger_create_info = {};
         dbg_messenger_create_info.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
-        dbg_messenger_create_info.messageSeverity = VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;
+        dbg_messenger_create_info.messageSeverity = VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;// | VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT;
         dbg_messenger_create_info.messageType = VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT;
         dbg_messenger_create_info.pfnUserCallback = dbgFunc;
         result = dbgCreateDebugUtilsMessenger( renderer.instance, &dbg_messenger_create_info, nullptr, &renderer.dbgMessenger );
@@ -1750,7 +1752,7 @@ void teCreateRenderer( unsigned swapInterval, unsigned width, unsigned height )
     VK_CHECK( vkQueueSubmit( renderer.graphicsQueue, 1, &submitInfo, VK_NULL_HANDLE ) );
     VK_CHECK( vkQueueWaitIdle( renderer.graphicsQueue ) );
 
-    InitLightTiler( width, height );
+    InitLightTiler( renderer.swapchainWidth, renderer.swapchainHeight );
 }
 
 void teBeginFrame()
