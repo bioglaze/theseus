@@ -909,6 +909,8 @@ void InitSceneView( unsigned width, unsigned height, int uiScale, bool flipSprit
     io.DisplaySize.x = (float)width * uiScale;
     io.DisplaySize.y = (float)height * uiScale;
     //io.DisplayFramebufferScale = ImVec2( 2, 2 );
+
+    IMGUI_CHECKVERSION();
     
     ImGui::StyleColorsDark();
     ImGuiStyle& style = ImGui::GetStyle();
