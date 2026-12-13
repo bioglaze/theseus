@@ -99,6 +99,12 @@ void LoadAudioWAV( const teFile& file, unsigned clipIndex )
     teMemcpy( audioClipInternals[ clipIndex ].wavFile.path, file.path, sizeof( file.path ) );
 
     audioClipInternals[ clipIndex ].data = LoadWAV( audioClipInternals[ clipIndex ].wavFile, audioClipInternals[ clipIndex ].sampleRate, audioClipInternals[ clipIndex ].channelCount, audioClipInternals[ clipIndex ].frameCount );
+
+    if (!audioClipInternals[ clipIndex ].data)
+    {
+        teFree( audioClipInternals[ clipIndex ].wavFile.data );
+        audioClipInternals[ clipIndex ].wavFile.data = nullptr;
+    }
 }
 
 void PlayAudioClip( unsigned clipIndex )
