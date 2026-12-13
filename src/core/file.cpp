@@ -32,6 +32,7 @@ teFile teLoadFile( const char* path )
         if (length == -1)
         {
             tePrint( "Could not get file length for %s\n", path );
+            fclose( file );
             return outFile;
         }
         fseek( file, 0, SEEK_SET );
