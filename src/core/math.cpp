@@ -37,10 +37,15 @@ float Vec3::Length() const
 
 void Vec4::Normalize()
 {
-    const float invLen = 1.0f / sqrtf( x * x + y * y + z * z );
-    x *= invLen;
-    y *= invLen;
-    z *= invLen;
+    const float length = sqrtf( x * x + y * y + z * z );
+
+    if (length > 0)
+    {
+        const float invLen = 1.0f / length;
+        x *= invLen;
+        y *= invLen;
+        z *= invLen;
+    }
 }
 
 static float Min2( float a, float b )
@@ -345,12 +350,13 @@ void Matrix::InverseTranspose( const float m[ 16 ], float* out )
     // Calculates the determinant.
     const float det = m[ 0 ] * out[ 0 ] + m[ 1 ] * out[ 1 ] + m[ 2 ] * out[ 2 ] + m[ 3 ] * out[ 3 ];
 
-    if (fabs( det ) < acceptableDelta)
+    if (fabs( det ) < 0.00001f)
     {
         Matrix identity;
         teMemcpy( out, &identity.m[ 0 ], sizeof( Matrix ) );
         return;
     }
+    
     for (int i = 0; i < 16; ++i)
     {
         out[ i ] /= det;
