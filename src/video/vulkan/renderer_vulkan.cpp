@@ -2084,7 +2084,9 @@ void UpdateUBO( const float localToClip[ 16 ], const float localToShadowClip[ 16
     uboStruct.spotLightCount = GetSpotLightCount();
     uboStruct.maxLightsPerTile = GetMaxLightsPerTile( renderer.swapchainHeight );
     uboStruct.shadowDim = shadowDim;
-    
+
+    teAssert( renderer.swapchainResources[ renderer.frameIndex ].ubo.offset + sizeof( uboStruct ) <= renderer.uboSizeBytes );
+
     teMemcpy( renderer.swapchainResources[ renderer.frameIndex ].ubo.uboData + renderer.swapchainResources[ renderer.frameIndex ].ubo.offset, &uboStruct, sizeof( uboStruct ) );
 }
 
@@ -2207,7 +2209,6 @@ void MoveToNextUboOffset()
     constexpr size_t offset = sizeof( PerObjectUboStruct );
     const size_t offsetAligned = (offset + renderer.properties.limits.minUniformBufferOffsetAlignment - 1) & ~(renderer.properties.limits.minUniformBufferOffsetAlignment - 1);
     renderer.swapchainResources[ renderer.frameIndex ].ubo.offset += offsetAligned;
-    teAssert( renderer.swapchainResources[ renderer.frameIndex ].ubo.offset + offsetAligned < renderer.uboSizeBytes );
 }
 
 void teShaderDispatch( const teShader& shader, unsigned groupsX, unsigned groupsY, unsigned groupsZ, const ShaderParams& params, const char* debugName )
