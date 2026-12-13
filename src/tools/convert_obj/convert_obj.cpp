@@ -257,7 +257,7 @@ int CreateFinalGeometry( Mesh& mesh )
             mesh.finalNormals[ mesh.finalVertexCount ] = norm;
 
             ++mesh.finalVertexCount;
-            assert( mesh.finalVertexCount < 153636 );
+            assert( mesh.finalVertexCount <= 65536 );
             
             newFace.a = (unsigned short)(mesh.finalVertexCount - 1);
         }
