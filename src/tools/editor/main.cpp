@@ -253,7 +253,16 @@ bool HandleInput( unsigned /*width*/, unsigned /*height*/, double dt )
         else if (event.type == teWindowEvent::Type::KeyDown && event.keyCode == teWindowEvent::KeyCode::Backspace)
             io.AddKeyEvent( ImGuiKey::ImGuiKey_Backspace, true );
         else if (event.type == teWindowEvent::Type::KeyUp && event.keyCode == teWindowEvent::KeyCode::Backspace)
+        {
+#if API_METAL
+            if (!io.WantCaptureKeyboard)
+            {
+                DeleteSelectedObject();
+                continue;
+            }
+#endif
             io.AddKeyEvent( ImGuiKey::ImGuiKey_Backspace, false );
+        }
         else if (event.type == teWindowEvent::Type::KeyDown && event.keyCode == teWindowEvent::KeyCode::Tab)
             io.AddKeyEvent( ImGuiKey::ImGuiKey_Tab, true );
         else if (event.type == teWindowEvent::Type::KeyUp && event.keyCode == teWindowEvent::KeyCode::Tab)
@@ -614,13 +623,18 @@ bool HandleInput( unsigned /*width*/, unsigned /*height*/, double dt )
 
 int main()
 {
-    unsigned width = 2560 / 1;
-    unsigned height = 1440 / 1;
-    //unsigned width = 750*2, height = 390*2;
+    //unsigned width = 2560 / 1;
+    //unsigned height = 1440 / 1;
+    unsigned width = 750*2, height = 390*2;
     teCreateWindow( width, height, "Theseus Engine Editor" );
     teWindowGetSize( width, height );
 
-    InitSceneView( width, height, 1, false );
+    bool flipSprites = false;
+#if API_METAL
+    flipSprites = true;
+#endif
+
+    InitSceneView( width, height, 1, flipSprites );
 
     double theTime = GetMilliseconds();
     double dt = 0;
