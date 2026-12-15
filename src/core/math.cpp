@@ -217,12 +217,14 @@ void Matrix::Multiply( const Matrix& ma, const Matrix& mb, Matrix& out )
 
 void Matrix::TransformPoint( const Vec3& point, const Matrix& mat, Vec3& out )
 {
-    Matrix trans;
-    mat.Transpose( trans );
-    
     alignas( 16 ) float vec[ 4 ] = { point.x, point.y, point.z, 1 };
     
-    float32x4x4_t matt = vld4q_f32( trans.m );
+    float32x4x4_t matt;
+    matt.val[ 0 ] = vld1q_f32( &mat.m[ 4 * 0 ] );
+    matt.val[ 1 ] = vld1q_f32( &mat.m[ 4 * 1 ] );
+    matt.val[ 2 ] = vld1q_f32( &mat.m[ 4 * 2 ] );
+    matt.val[ 3 ] = vld1q_f32( &mat.m[ 4 * 3 ] );
+
     float32x4_t vec4 = vld1q_f32( vec );
 
     float32x4_t result = vmulq_lane_f32( matt.val[ 0 ], vget_low_f32( vec4 ), 0 );
