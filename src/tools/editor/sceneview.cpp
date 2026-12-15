@@ -510,6 +510,7 @@ void SceneViewDuplicate()
             teSpotLightAccessColor( go.index )[ 0 ] = color[ 0 ];
             teSpotLightAccessColor( go.index )[ 1 ] = color[ 1 ];
             teSpotLightAccessColor( go.index )[ 2 ] = color[ 2 ];
+            teSpotLightAccessColor( go.index )[ 3 ] = color[ 3 ];
         }
 
         sceneView.entityTypes[ go.index ] = sceneView.entityTypes[ selectedGoIndex ];
