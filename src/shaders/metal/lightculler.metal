@@ -33,11 +33,6 @@ uint GetNumTiles( float screenWidthOrHeight )
     return (uint) ((screenWidthOrHeight + TILE_RES - 1) / (float) TILE_RES);
 }
 
-struct PointLight
-{
-    float4 d[ 2048 ];
-};
-
 kernel void cullLights(texture2d<float, access::read> depthNormalsTexture [[texture(0)]],
                   constant Uniforms& uniforms [[ buffer(0) ]],
                   const device float4* pointLightBufferCenterAndRadius [[ buffer(1) ]],
@@ -97,7 +92,7 @@ kernel void cullLights(texture2d<float, access::read> depthNormalsTexture [[text
         // with the positive half-space outside the frustum.
         for (int i = 0; i < 4; ++i)
         {
-            frustumEqn[ i ] = normalize( cross( frustum[ (i + 1) & 3 ].xyz, frustum[ i ].xyz ));
+            frustumEqn[ i ] = normalize( cross( frustum[ i ].xyz, frustum[ (i + 1) & 3 ].xyz ));
         }
     }
 
