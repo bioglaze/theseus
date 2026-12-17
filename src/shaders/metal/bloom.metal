@@ -65,7 +65,7 @@ kernel void bloomDownsample(texture2d<float, access::sample> colorTexture [[text
     if ( gid.x >= (uint)uniforms.tilesXY.x || gid.y >= (uint)uniforms.tilesXY.y )
         return;
 
-    constexpr sampler sampler0( coord::normalized, address::clamp_to_zero, filter::linear );
+    constexpr sampler sampler0( coord::normalized, address::clamp_to_edge, filter::linear );
 
     float2 uv;
     uv.x = (gid.x + 0.5) / uniforms.tilesXY.x;

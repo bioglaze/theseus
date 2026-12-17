@@ -27,7 +27,7 @@ vertex ColorInOut momentsVS( uint vid [[ vertex_id ]],
 
 fragment float4 momentsPS( ColorInOut in [[stage_in]], texture2d<float, access::sample> textureMap [[texture(0)]])
 {
-    float distToLight = length( in.posVS );
+    float distToLight = length( in.posVS.xyz );
 
     float dx = dfdx( distToLight );
     float dy = dfdy( distToLight );

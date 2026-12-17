@@ -156,7 +156,7 @@ fragment float4 standardPS( ColorInOut in [[stage_in]], texture2d<float, access:
     float3 normalTS = float3( normalTex.x, normalTex.y, sqrt( saturate( 1 - normalTex.x * normalTex.x - normalTex.y * normalTex.y ) ) );
     float3 normalVS = tangentSpaceTransform( normalize( in.tangentVS ), normalize( in.bitangentVS ), normalize( in.normalVS ), normalTS.xyz );
     
-    float roughness = roughnessMap.sample( sampler0, in.uv ).r;
+    float roughness = max( roughnessMap.sample( sampler0, in.uv ).r, 0.045f );
 
     const float3 Fd = Fd_Lambert();
 
