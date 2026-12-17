@@ -133,6 +133,7 @@ struct Renderer
     MTL::PixelFormat currentColorFormat;
     bool isRenderingToTexture = false;
     unsigned frameIndex = 0;
+    NS::AutoreleasePool* autoReleasePool = nullptr;
 
     unsigned statDrawCalls = 0;
     unsigned statPSOBinds = 0;
@@ -467,6 +468,9 @@ void UpdateUBO( const float localToClip[ 16 ], const float localToShadowClip[ 16
 
 void teBeginFrame()
 {
+    teAssert( renderer.autoReleasePool == nullptr );
+    renderer.autoReleasePool = NS::AutoreleasePool::alloc()->init();
+
     WaitForPreviousFrame();
     renderer.frameIndex = (renderer.frameIndex + 1) % MaxFramesInFlight;
 
@@ -495,6 +499,14 @@ void teEndFrame()
     AddCompletedHandler();
 
     renderer.frameResources[ renderer.frameIndex ].commandBuffer->commit();
+
+    renderer.frameResources[ renderer.frameIndex ].commandBuffer = nullptr;
+    renderer.renderEncoder = nullptr;
+    gCommandBuffer = nullptr;
+    gDrawable = nullptr;
+
+    renderer.autoReleasePool->release();
+    renderer.autoReleasePool = nullptr;
 }
 
 void BeginRendering( teTexture2D& color, teTexture2D& depth, teClearFlag clearFlag, const float* clearColor )
