@@ -90,8 +90,8 @@ void cullLights( uint3 globalIdx : SV_DispatchThreadID, uint3 localIdx : SV_Grou
         uint pxp = TILE_RES * (groupIdx.x + 1);
         uint pyp = TILE_RES * (groupIdx.y + 1);
 
-        uint uWindowWidthEvenlyDivisibleByTileRes = TILE_RES * GetNumTilesX();
-        uint uWindowHeightEvenlyDivisibleByTileRes = TILE_RES * GetNumTilesY();
+        uint uWindowWidthEvenlyDivisibleByTileRes = uniforms.tilesXY.x;
+        uint uWindowHeightEvenlyDivisibleByTileRes = uniforms.tilesXY.y;
 
         // four corners of the tile, clockwise from top-left
         float4 frustum[ 4 ];
@@ -164,6 +164,8 @@ void cullLights( uint3 globalIdx : SV_DispatchThreadID, uint3 localIdx : SV_Grou
 
     // Spot lights.
     uint pointLightsInThisTile = ldsLightIdxCounter;
+
+    GroupMemoryBarrierWithGroupSync();
 
     for (uint j = 0; j < uniforms.spotLightCount; j += NUM_THREADS_PER_TILE)
     {

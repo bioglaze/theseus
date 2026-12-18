@@ -23,7 +23,7 @@ VSOutput momentsVS( uint vertexId : SV_VertexID )
 
 float4 momentsPS( VSOutput vsOut ) : SV_Target
 {
-    float distToLight = length( vsOut.posVS );
+    float distToLight = length( vsOut.posVS.xyz );
 
     float dx = ddx( distToLight );
     float dy = ddy( distToLight );
