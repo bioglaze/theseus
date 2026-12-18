@@ -2015,7 +2015,7 @@ void teBeginSwapchainRendering()
     depthAtt.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
     depthAtt.imageView = renderer.swapchainResources[ renderer.currentBuffer ].depthStencilView;
     depthAtt.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-    depthAtt.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+    depthAtt.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
     depthAtt.imageLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
     depthAtt.clearValue.depthStencil.depth = 1;
 
