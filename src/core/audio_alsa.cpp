@@ -1,14 +1,44 @@
 #include "audio.h"
 #include <alsa/asoundlib.h>
+#include <atomic>
+#include <errno.h>
+#include <pthread.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
 #include "file.h"
 #include "te_stdlib.h"
 
 int16_t* LoadWAV( teFile& file, int& outSampleRate, int& outChannelCount, int& outFrameCount );
 
+static constexpr unsigned MaxAudioClipsInternal = 1000;
+static constexpr unsigned MaxVoices = 32;
+static constexpr unsigned MixSampleRate = 48000; // Clips are resampled into this, ALSA converts it to the hardware rate if needed.
+static constexpr unsigned MixChannelCount = 2;
+static constexpr unsigned MixFrameCount = 256; // Frames mixed per iteration of the mixer thread.
+static constexpr unsigned MixLatencyMicroseconds = 50000;
+
+// A slot is owned by the caller of PlayAudioClip while it's Claimed and by the mixer thread while it's Active.
+enum VoiceState
+{
+    VoiceFree = 0,
+    VoiceClaimed = 1,
+    VoiceActive = 2
+};
+
+struct Voice
+{
+    std::atomic< int > state{ VoiceFree };
+    unsigned clipIndex = 0;
+    double position = 0;  // Playback position in source frames.
+    double rateRatio = 1; // Source frames advanced per output frame.
+};
+
 struct AudioDevice
 {
     snd_pcm_t* device = nullptr;
-    unsigned playingClipIndex = 0;
+    pthread_t thread = {};
+    std::atomic< bool > running{ false };
 };
 
 AudioDevice gAudioDevice;
@@ -22,73 +52,170 @@ struct AudioClipInternal
     int16_t* data = nullptr;
 };
 
-AudioClipInternal audioClipInternals[ 1000 ]; // Indexed by audio_common.cpp audioClipIndex
+AudioClipInternal audioClipInternals[ MaxAudioClipsInternal ]; // Indexed by audio_common.cpp audioClipIndex
+
+Voice gVoices[ MaxVoices ];
+
+// Mixes a voice into an interleaved stereo buffer. Returns false once the clip has been played to the end.
+static bool MixVoice( Voice& voice, float* dst, unsigned frameCount )
+{
+    const AudioClipInternal& clip = audioClipInternals[ voice.clipIndex ];
+    const unsigned srcFrames = unsigned( clip.frameCount );
+    const unsigned srcChannels = unsigned( clip.channelCount );
+    const unsigned rightOffset = srcChannels - 1; // Mono clips use the same sample for both sides.
+    constexpr float Int16ToFloat = 1.0f / 32768.0f;
+
+    for (unsigned frame = 0; frame < frameCount; ++frame)
+    {
+        const unsigned srcFrame = unsigned( voice.position );
+
+        if (srcFrame >= srcFrames)
+        {
+            return false;
+        }
+
+        // The last frame interpolates against itself so that the clip doesn't read past its data.
+        const unsigned nextFrame = (srcFrame + 1 < srcFrames) ? srcFrame + 1 : srcFrame;
+        const float t = float( voice.position - srcFrame );
+
+        const int16_t* src0 = clip.data + size_t( srcFrame ) * srcChannels;
+        const int16_t* src1 = clip.data + size_t( nextFrame ) * srcChannels;
+
+        const float l0 = src0[ 0 ] * Int16ToFloat;
+        const float r0 = src0[ rightOffset ] * Int16ToFloat;
+        const float l1 = src1[ 0 ] * Int16ToFloat;
+        const float r1 = src1[ rightOffset ] * Int16ToFloat;
+
+        dst[ frame * 2 + 0 ] += l0 + (l1 - l0) * t;
+        dst[ frame * 2 + 1 ] += r0 + (r1 - r0) * t;
+
+        voice.position += voice.rateRatio;
+    }
+
+    return true;
+}
+
+static void MixVoices( int16_t* dst )
+{
+    float mix[ MixFrameCount * MixChannelCount ] = {};
+
+    for (unsigned i = 0; i < MaxVoices; ++i)
+    {
+        if (gVoices[ i ].state.load() == VoiceActive && !MixVoice( gVoices[ i ], mix, MixFrameCount ))
+        {
+            gVoices[ i ].state.store( VoiceFree );
+        }
+    }
+
+    for (unsigned i = 0; i < MixFrameCount * MixChannelCount; ++i)
+    {
+        const float sample = mix[ i ] < -1.0f ? -1.0f : (mix[ i ] > 1.0f ? 1.0f : mix[ i ]);
+        dst[ i ] = int16_t( sample * 32767.0f );
+    }
+}
+
+// Writes MixFrameCount frames. Returns false if the device failed in a way that can't be recovered from.
+static bool WriteToDevice( const int16_t* samples )
+{
+    unsigned written = 0;
+
+    while (written < MixFrameCount && gAudioDevice.running.load())
+    {
+        snd_pcm_sframes_t result = snd_pcm_writei( gAudioDevice.device, samples + written * MixChannelCount, MixFrameCount - written );
+
+        if (result > 0)
+        {
+            written += unsigned( result );
+            continue;
+        }
+
+        if (result == 0 || result == -EAGAIN)
+        {
+            // The buffer is full. The timeout is only here so that shutdown isn't blocked if the device stops consuming.
+            result = snd_pcm_wait( gAudioDevice.device, 200 );
+        }
+
+        if (result < 0)
+        {
+            // Handles underruns and suspends, after which the write is retried.
+            const int err = snd_pcm_recover( gAudioDevice.device, int( result ), 1 );
+
+            if (err < 0)
+            {
+                tePrint( "Audio playback failed, audio is disabled: %s\n", snd_strerror( err ) );
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+static void* AudioThread( void* )
+{
+    int16_t samples[ MixFrameCount * MixChannelCount ];
+
+    while (gAudioDevice.running.load())
+    {
+        MixVoices( samples );
+
+        if (!WriteToDevice( samples ))
+        {
+            gAudioDevice.running.store( false );
+        }
+    }
+
+    return nullptr;
+}
+
+static void ShutdownAudio()
+{
+    gAudioDevice.running.store( false );
+    pthread_join( gAudioDevice.thread, nullptr );
+    snd_pcm_close( gAudioDevice.device );
+    gAudioDevice.device = nullptr;
+}
 
 void InitAudio()
 {
-    int err = snd_pcm_open( &gAudioDevice.device, "default", SND_PCM_STREAM_PLAYBACK, 0 );
+    int err = snd_pcm_open( &gAudioDevice.device, "default", SND_PCM_STREAM_PLAYBACK, SND_PCM_NONBLOCK );
 
     if (err < 0)
     {
-        tePrint( "Unable to open sound device: %s\n", snd_strerror( err ) );
+        tePrint( "Unable to open sound device, audio is disabled: %s\n", snd_strerror( err ) );
+        gAudioDevice.device = nullptr;
         return;
     }
 
-    snd_pcm_hw_params_t* hwParams;
-    if ((err = snd_pcm_hw_params_malloc( &hwParams )) < 0)
-    {
-        tePrint( "Parameter allocation failed: %s\n", snd_strerror( err ) );
-        return;
-    }
+    err = snd_pcm_set_params( gAudioDevice.device,
+                              SND_PCM_FORMAT_S16, // Native endian
+                              SND_PCM_ACCESS_RW_INTERLEAVED,
+                              MixChannelCount,
+                              MixSampleRate,
+                              1,
+                              MixLatencyMicroseconds );
 
-    if ((err = snd_pcm_hw_params_any( gAudioDevice.device, hwParams ) ) < 0)
-    {
-        tePrint( "Parameter init failed: %s\n", snd_strerror( err ) );
-        return;
-    }
-
-    unsigned resample = 1;
-    err = snd_pcm_hw_params_set_rate_resample( gAudioDevice.device, hwParams, resample );
     if (err < 0)
     {
-        tePrint( "Parameter resample failed: %s\n", snd_strerror( err ) );
-    }
-
-    if ((err = snd_pcm_hw_params_set_access( gAudioDevice.device, hwParams, SND_PCM_ACCESS_RW_INTERLEAVED)) < 0)
-    {
-        tePrint( "Parameter access failed: %s\n", snd_strerror( err ) );
-    }
-
-    unsigned actualRate = 44100;
-    if ((err = snd_pcm_hw_params_set_rate_near( gAudioDevice.device, hwParams, &actualRate, 0 ) ) < 0)
-    {
-        tePrint( "Parameter sample rate failed: %s\n", snd_strerror( err ) );
+        tePrint( "Unable to configure sound device, audio is disabled: %s\n", snd_strerror( err ) );
+        snd_pcm_close( gAudioDevice.device );
+        gAudioDevice.device = nullptr;
         return;
     }
 
-    if (actualRate < 44100)
-    {
-        tePrint( "Actual rate: %d\n", actualRate );
-    }
+    gAudioDevice.running.store( true );
+    err = pthread_create( &gAudioDevice.thread, nullptr, AudioThread, nullptr );
 
-    if ((err = snd_pcm_hw_params( gAudioDevice.device, hwParams )) < 0)
+    if (err != 0)
     {
-        tePrint( "Parameter apply failed: %s\n", snd_strerror( err ) );
+        tePrint( "Unable to create the mixer thread, audio is disabled: %s\n", strerror( err ) );
+        gAudioDevice.running.store( false );
+        snd_pcm_close( gAudioDevice.device );
+        gAudioDevice.device = nullptr;
         return;
     }
 
-    snd_pcm_uframes_t bufferSize;
-    snd_pcm_hw_params_get_buffer_size( hwParams, &bufferSize );
-
-    snd_pcm_hw_params_free( hwParams );
-
-    if ((err = snd_pcm_prepare( gAudioDevice.device )) < 0)
-    {
-        tePrint( "Prepare failed: %s\n", snd_strerror( err ) );
-    }
-
-    //tePrint( "Device initialized successfully, uninitializing now.\n" );
-    //snd_pcm_close( gAudioDevice.device );
+    atexit( ShutdownAudio );
 }
 
 void LoadAudioWAV( const teFile& file, unsigned clipIndex )
@@ -109,39 +236,40 @@ void LoadAudioWAV( const teFile& file, unsigned clipIndex )
 
 void PlayAudioClip( unsigned clipIndex )
 {
-    if (!gAudioDevice.device)
+    if (!gAudioDevice.running.load())
     {
         return;
     }
-        
-    int err = snd_pcm_set_params( gAudioDevice.device,
-                                  SND_PCM_FORMAT_S16_LE,
-                                  SND_PCM_ACCESS_RW_INTERLEAVED,
-                                  audioClipInternals[ clipIndex ].channelCount,
-                                  audioClipInternals[ clipIndex ].sampleRate,
-                                  1,
-                                  500000 );
 
-    if (err < 0)
+    if (clipIndex == 0 || clipIndex >= MaxAudioClipsInternal)
     {
-        tePrint( "PlayAudioClip failed: %s\n", snd_strerror( err ) );
+        tePrint( "PlayAudioClip got an invalid clip index %u!\n", clipIndex );
         return;
     }
 
-    gAudioDevice.playingClipIndex = clipIndex;
+    const AudioClipInternal& clip = audioClipInternals[ clipIndex ];
 
-    int frames = snd_pcm_writei( gAudioDevice.device, audioClipInternals[ clipIndex ].data, audioClipInternals[ clipIndex ].frameCount );
-    if (frames < 0)
+    if (!clip.data || clip.frameCount <= 0 || clip.sampleRate <= 0)
     {
-        frames = snd_pcm_recover( gAudioDevice.device, frames, 0 );
-    }
-    if (frames < 0)
-    {
-        tePrint("snd_pcm_writei failed: %s\n", snd_strerror( frames ));
+        tePrint( "PlayAudioClip tried to play a clip that is not loaded: %s\n", clip.wavFile.path );
         return;
     }
-    if (frames > 0 && frames < audioClipInternals[ clipIndex ].frameCount)
+
+    for (unsigned i = 0; i < MaxVoices; ++i)
     {
-        tePrint( "Short write\n" );
+        int expected = VoiceFree;
+
+        if (gVoices[ i ].state.compare_exchange_strong( expected, VoiceClaimed ))
+        {
+            gVoices[ i ].clipIndex = clipIndex;
+            gVoices[ i ].position = 0;
+            gVoices[ i ].rateRatio = double( clip.sampleRate ) / double( MixSampleRate );
+
+            // Publishing the state last hands the slot over with the fields above already visible to the mixer thread.
+            gVoices[ i ].state.store( VoiceActive );
+            return;
+        }
     }
+
+    tePrint( "PlayAudioClip ran out of voices, %s was dropped.\n", clip.wavFile.path );
 }
