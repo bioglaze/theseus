@@ -23,6 +23,7 @@ struct FrustumImpl
     float zNear, zFar;
     float nearWidth, nearHeight;
     float farWidth, farHeight;
+    float centerX, centerY; // View-space offset of the plane centers, non-zero for off-center orthographic projection.
     
     struct Plane
     {
@@ -59,6 +60,8 @@ void FrustumSetProjection( int index, float fieldOfView, float aAspect, float aN
     fi.nearWidth  = fi.nearHeight * aAspect;
     fi.farHeight  = fi.zFar * tang;
     fi.farWidth   = fi.farHeight * aAspect;
+    fi.centerX = 0;
+    fi.centerY = 0;
 }
 
 void FrustumSetProjection( int index, float aLeft, float aRight, float aBottom, float aTop, float aNear, float aFar )
@@ -68,10 +71,13 @@ void FrustumSetProjection( int index, float aLeft, float aRight, float aBottom, 
     fi.zNear = aNear;
     fi.zFar  = aFar;
     
-    fi.nearHeight = (aTop - aBottom) * 0.5f;
-    fi.nearWidth  = (aRight - aLeft) * 0.5f;
+    // Absolute values keep the plane normals pointing inside when top < bottom or right < left.
+    fi.nearHeight = fabsf( aTop - aBottom ) * 0.5f;
+    fi.nearWidth  = fabsf( aRight - aLeft ) * 0.5f;
     fi.farHeight  = fi.nearHeight;
     fi.farWidth   = fi.nearWidth;
+    fi.centerX = (aLeft + aRight) * 0.5f;
+    fi.centerY = (aBottom + aTop) * 0.5f;
 }
 
 void FrustumImpl::UpdateCornersAndCenters( const Vec3& cameraPosition, const Vec3& zAxis )
@@ -81,8 +87,9 @@ void FrustumImpl::UpdateCornersAndCenters( const Vec3& cameraPosition, const Vec
     const Vec3 yAxis = Vec3::Cross( zAxis, xAxis ).Normalized();
     
     // Computes the centers of near and far planes.
-    nearCenter = cameraPosition - zAxis * zNear;
-    farCenter  = cameraPosition - zAxis * zFar;
+    const Vec3 centerOffset = xAxis * centerX + yAxis * centerY;
+    nearCenter = cameraPosition + centerOffset - zAxis * zNear;
+    farCenter  = cameraPosition + centerOffset - zAxis * zFar;
     
     // Computes the near plane corners.
     nearTopLeft     = nearCenter + yAxis * nearHeight - xAxis * nearWidth;
