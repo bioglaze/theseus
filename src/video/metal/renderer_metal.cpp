@@ -511,7 +511,7 @@ void teEndFrame()
 
 void BeginRendering( teTexture2D& color, teTexture2D& depth, teClearFlag clearFlag, const float* clearColor )
 {
-    if (color.index != -1 && depth.index != -1)
+    if ((int)color.index != -1 && (int)depth.index != -1)
     {
         renderer.renderPassDescriptorFBO->colorAttachments()->object( 0 )->setClearColor( MTL::ClearColor::Make( clearColor[ 0 ], clearColor[ 1 ], clearColor[ 2 ], clearColor[ 3 ] ) );
         renderer.renderPassDescriptorFBO->colorAttachments()->object( 0 )->setLoadAction( clearFlag == teClearFlag::DepthAndColor ? MTL::LoadActionClear : MTL::LoadActionLoad );
@@ -526,7 +526,7 @@ void BeginRendering( teTexture2D& color, teTexture2D& depth, teClearFlag clearFl
         renderer.renderEncoder->setLabel( NS::String::string( "encoder fbo", NS::UTF8StringEncoding ) );
         renderer.isRenderingToTexture = true;
     }
-    else if (color.index == -1 && depth.index == -1)
+    else if ((int)color.index == -1 && (int)depth.index == -1)
     {
         renderPassDescriptor->colorAttachments()->object( 0 )->setClearColor( MTL::ClearColor::Make( clearColor[ 0 ], clearColor[ 1 ], clearColor[ 2 ], clearColor[ 3 ] ) );
         renderPassDescriptor->colorAttachments()->object( 0 )->setLoadAction( clearFlag == teClearFlag::DepthAndColor ? MTL::LoadActionClear : MTL::LoadActionLoad );
@@ -699,7 +699,7 @@ void MoveToNextUboOffset()
 }
 
 void Draw( const teShader& shader, unsigned positionOffset, unsigned uvOffset, unsigned normalOffset, unsigned tangentOffset, unsigned indexCount, unsigned indexOffset, teBlendMode blendMode, teCullMode cullMode, teDepthMode depthMode, teTopology topology, teFillMode fillMode, unsigned textureIndex,
-          teTextureSampler sampler, unsigned normalMapIndex, unsigned shadowMapIndex, unsigned roughnessMapIndex, unsigned meshIndex, unsigned subMeshIndex )
+          teTextureSampler sampler, unsigned normalMapIndex, unsigned shadowMapIndex, unsigned roughnessMapIndex, unsigned /*meshIndex*/, unsigned subMeshIndex )
 {
     if (textureIndex == 0)
     {
@@ -758,7 +758,7 @@ void Draw( const teShader& shader, unsigned positionOffset, unsigned uvOffset, u
     }
 
     NS::Range rangeOffsets = { 0, 5 };
-    MTL::Buffer* buffers[] = { renderer.frameResources[ renderer.frameIndex ].uniformBuffer, BufferGetBuffer( renderer.staticMeshPositionBuffer ), BufferGetBuffer( renderer.staticMeshUVBuffer ), BufferGetBuffer( renderer.staticMeshNormalBuffer ), BufferGetBuffer( renderer.staticMeshTangentBuffer ) };
+    MTL::Buffer* mtlBuffers[] = { renderer.frameResources[ renderer.frameIndex ].uniformBuffer, BufferGetBuffer( renderer.staticMeshPositionBuffer ), BufferGetBuffer( renderer.staticMeshUVBuffer ), BufferGetBuffer( renderer.staticMeshNormalBuffer ), BufferGetBuffer( renderer.staticMeshTangentBuffer ) };
     NS::UInteger offsets[] = { renderer.frameResources[ renderer.frameIndex ].uboOffset, positionOffset, uvOffset, normalOffset, tangentOffset };
     
     renderer.renderEncoder->setTriangleFillMode( fillMode == teFillMode::Solid ? MTL::TriangleFillModeFill : MTL::TriangleFillModeLines );
@@ -769,7 +769,7 @@ void Draw( const teShader& shader, unsigned positionOffset, unsigned uvOffset, u
     renderer.renderEncoder->setFragmentBuffer( BufferGetBuffer( GetSpotLightCenterAndRadiusBuffer() ), 0, 4 );
     renderer.renderEncoder->setFragmentBuffer( BufferGetBuffer( GetSpotLightColorBuffer() ), 0, 5 );
     renderer.renderEncoder->setFragmentBuffer( BufferGetBuffer( GetSpotLightParamBuffer() ), 0, 6 );
-    renderer.renderEncoder->setVertexBuffers( buffers, offsets, rangeOffsets );
+    renderer.renderEncoder->setVertexBuffers( mtlBuffers, offsets, rangeOffsets );
     renderer.renderEncoder->drawIndexedPrimitives( topology == teTopology::Triangles ? MTL::PrimitiveTypeTriangle : MTL::PrimitiveTypeLine,
                               indexCount * 3,
                                MTL::IndexTypeUInt16,
