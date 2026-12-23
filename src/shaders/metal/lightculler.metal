@@ -158,6 +158,8 @@ kernel void cullLights(texture2d<float, access::read> depthNormalsTexture [[text
 
     uint pointLightsInThisTile = atomic_load_explicit( &ldsLightIdxCounter, memory_order::memory_order_relaxed );
 
+    threadgroup_barrier( mem_flags::mem_threadgroup );
+
     for (uint i = 0; i < uniforms.spotLightCount; i += NUM_THREADS_PER_TILE)
     {
         uint il = localIdxFlattened + i;
