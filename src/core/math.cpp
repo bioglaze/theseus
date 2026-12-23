@@ -112,7 +112,7 @@ void ScreenPointToRay( int screenX, int screenY, float screenWidth, float screen
     const float farp = teCameraGetFar( cameraIndex );
 
     outRayOrigin = locPos;
-    outRayTarget = Vec3( -dx * farp, dy * farp, farp );
+    outRayTarget = locPos + Vec3( -dx * farp, dy * farp, farp );
 
     Matrix::TransformPoint( outRayTarget, invView, outRayTarget );
 }
