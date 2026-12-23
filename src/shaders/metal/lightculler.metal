@@ -15,8 +15,6 @@ float4 ConvertClipToView( float4 p, matrix_float4x4 clipToView )
 {
     p = clipToView * p;
     p /= p.w;
-    // FIXME: Added the following line, not needed in D3D11 or ForwardPlus11 example. [2014-07-07]
-    //p.y = -p.y;
 
     return p;
 }
@@ -73,8 +71,8 @@ kernel void cullLights(texture2d<float, access::read> depthNormalsTexture [[text
         uint pyp = TILE_RES * (groupIdx.y + 1);
 
         // Evenly divisible by tile res
-        float winWidth  = float( TILE_RES * GetNumTiles( uniforms.tilesXY.x ) );
-        float winHeight = float( TILE_RES * GetNumTiles( uniforms.tilesXY.y ) );
+        float winWidth  = uniforms.tilesXY.x;
+        float winHeight = uniforms.tilesXY.y;
 
         float4 v0 = float4( pxm / winWidth * 2.0f - 1.0f, (winHeight - pym) / winHeight * 2.0f - 1.0f, 1.0f, 1.0f );
         float4 v1 = float4( pxp / winWidth * 2.0f - 1.0f, (winHeight - pym) / winHeight * 2.0f - 1.0f, 1.0f, 1.0f );
@@ -147,7 +145,7 @@ kernel void cullLights(texture2d<float, access::read> depthNormalsTexture [[text
                     // and put the index of this light into the list
                     int dstIdx = atomic_fetch_add_explicit( &ldsLightIdxCounter, 1, memory_order::memory_order_relaxed );
                     
-                    if (dstIdx < MAX_NUM_LIGHTS_PER_TILE)
+                    if (dstIdx < (int)uniforms.maxLightsPerTile)
                     {
                         ldsLightIdx[ dstIdx ] = il;
                     }
@@ -186,7 +184,7 @@ kernel void cullLights(texture2d<float, access::read> depthNormalsTexture [[text
                     // and put the index of this light into the list
                     int dstIdx = atomic_fetch_add_explicit( &ldsLightIdxCounter, 1, memory_order::memory_order_relaxed );
                     
-                    if (dstIdx < MAX_NUM_LIGHTS_PER_TILE)
+                    if (dstIdx < (int)uniforms.maxLightsPerTile)
                     {
                         ldsLightIdx[ dstIdx ] = il;
                     }
