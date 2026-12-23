@@ -505,7 +505,7 @@ teTextureCube teLoadTexture( const teFile& negX, const teFile& posX, const teFil
         
         for (int face = 0; face < 6; ++face)
         {
-            for (int mipIndex = 0; mipIndex < tex.mipLevelCount; ++mipIndex)
+            for (unsigned mipIndex = 0; mipIndex < tex.mipLevelCount; ++mipIndex)
             {
                 unsigned mipWidth  = Max2( tex.width >> mipIndex, 1 );
                 unsigned mipHeight = Max2( tex.height >> mipIndex, 1 );

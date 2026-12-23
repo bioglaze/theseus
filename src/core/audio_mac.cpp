@@ -73,7 +73,7 @@ OSStatus audioCallback( void* inRef, AudioUnitRenderActionFlags* ioActionFlags, 
             ++gAudioDevice.wavPlaybackSample;
         }
         
-        if (gAudioDevice.wavPlaybackSample >= audioClipInternals[ gAudioDevice.playingClipIndex ].frameCount * channelCount)
+        if ((int)gAudioDevice.wavPlaybackSample >= audioClipInternals[ gAudioDevice.playingClipIndex ].frameCount * channelCount)
         {
             gAudioDevice.wavPlaybackSample = 0;
             AudioOutputUnitStop( gAudioDevice.outputInstance );
