@@ -402,20 +402,19 @@ void GameSceneReadScene( const teFile& sceneFile, teGameObject* gos )
             }
             else if (strstr( line, "spotlight" ) == line)
             {
-                float r, g, b, radius, coneAngleDeg;
+                float r, g, b, cullingRadius, coneAngleDeg;
                 int offset = (unsigned)strlen( "spotlight " );
                 offset += ParseFloat( line + offset, r ) + 1;
                 offset += ParseFloat( line + offset, g ) + 1;
                 offset += ParseFloat( line + offset, b ) + 1;
-                offset += ParseFloat( line + offset, radius ) + 1;
+                offset += ParseFloat( line + offset, cullingRadius ) + 1;
                 offset += ParseFloat( line + offset, coneAngleDeg );
 
                 Vec3 position = teTransformGetLocalPosition( gos[ goCount - 1 ].index );
-                Vec3 direction = Vec3( 0, 0, -1 );
-                float falloff = 0.5f;
+                Vec3 direction = teTransformGetViewDirection( gos[ goCount - 1 ].index );
                 
                 teGameObjectAddComponent( gos[ goCount - 1 ].index, teComponent::SpotLight );
-                teSpotLightSetParams( gos[ goCount - 1 ].index, position, Vec3( r, g, b ), coneAngleDeg, direction, falloff );
+                teSpotLightSetParams( gos[ goCount - 1 ].index, position, Vec3( r, g, b ), coneAngleDeg, direction, cullingRadius );
             }
             else if (strstr( line, "meshrenderer" ) == line)
             {
@@ -583,7 +582,7 @@ void LoadResources( unsigned width, unsigned height )
 
     teSceneAdd( gResources.scene, gResources.camera3d.index );
 
-    teFile sceneFile = teLoadFile( "game_proto3.tscene" );
+    teFile sceneFile = teLoadFile( "spotlight_test.tscene" );
     unsigned goCount = 0;
     GameSceneReadArraySizes( sceneFile, goCount );
     teGameObject* sceneGos = (teGameObject*)malloc( goCount * sizeof( teGameObject ) );
