@@ -433,10 +433,12 @@ void SaveUsdScene( const teScene& scene, const char* path, int entityTypes[], ch
             float intensity = *teSpotLightAccessIntensity( sceneGo );
             float coneAngleDeg = 45;//*teSpotLightAccessConeAngle( sceneGo ); // TODO: convert to degrees
             float coneSoftness = 0.2f;
+            float cullingRadius = *teSpotLightAccessRadius( sceneGo );
             fprintf( outFile, "\n    def SpotLight \"Light\"\n    {\n" );
             fprintf( outFile, "        float intensity = %f\n", intensity );
             fprintf( outFile, "        color3f color = (%f, %f, %f)\n", color[ 0 ], color[ 1 ], color[ 2 ] );
-            fprintf( outFile, "        float coneAngle = %f\n    }\n", coneAngleDeg );
+            fprintf( outFile, "        float cullingRadius = %f\n\n", cullingRadius );
+            fprintf( outFile, "        float coneAngle = %f\n\n", coneAngleDeg );
             fprintf( outFile, "        float coneSoftness = %f\n    }\n", coneSoftness );
         }
 
