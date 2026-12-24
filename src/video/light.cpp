@@ -39,6 +39,7 @@ struct LightTiler
 struct LightImpl
 {
     unsigned tilerIndex = LightTiler::MaxLights;
+    float coneAngleDegrees = 45.0f;
 };
 
 LightImpl pointLights[ 10000 ]; // 10000 is MaxGameObjects
@@ -113,6 +114,7 @@ void AddSpotLight( unsigned index )
     if (gCurrentSpotTilerIndex < LightTiler::MaxLights)
     {
         spotLights[ index ].tilerIndex = gCurrentSpotTilerIndex++;
+        *teSpotLightAccessIntensity( index ) = 1.0f;
     }
     else
     {
@@ -152,6 +154,7 @@ void teSpotLightSetParams( unsigned goIndex, Vec3& position, const Vec3& color, 
         return;
     }
 
+    spotLights[ goIndex ].coneAngleDegrees = coneAngleDegrees;
     float intensity = gLightTiler.spotLightColors[ tilerIndex ].w;
     
     gLightTiler.spotLightCenterAndRadius[ tilerIndex ] = Vec4( position.x, position.y, position.z, falloffRadius );
@@ -261,14 +264,7 @@ float* teSpotLightAccessColor( unsigned goIndex )
 
 float* teSpotLightAccessConeAngle( unsigned goIndex )
 {
-    unsigned tilerIndex = spotLights[ goIndex ].tilerIndex;
-
-    if (tilerIndex >= LightTiler::MaxLights)
-    {
-        return nullptr;
-    }
-
-    return &gLightTiler.spotLightParams[ tilerIndex ].w;
+    return &spotLights[ goIndex ].coneAngleDegrees;
 }
 
 void tePointLightGetParams( unsigned goIndex, Vec3& outPosition, float& outRadius, Vec3& outColor, float& outIntensity )

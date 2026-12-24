@@ -437,8 +437,8 @@ void SaveUsdScene( const teScene& scene, const char* path, int entityTypes[], ch
             fprintf( outFile, "\n    def SpotLight \"Light\"\n    {\n" );
             fprintf( outFile, "        float intensity = %f\n", intensity );
             fprintf( outFile, "        color3f color = (%f, %f, %f)\n", color[ 0 ], color[ 1 ], color[ 2 ] );
-            fprintf( outFile, "        float cullingRadius = %f\n\n", cullingRadius );
-            fprintf( outFile, "        float coneAngle = %f\n\n", coneAngleDeg );
+            fprintf( outFile, "        float cullingRadius = %f\n", cullingRadius );
+            fprintf( outFile, "        float coneAngle = %f\n", coneAngleDeg );
             fprintf( outFile, "        float coneSoftness = %f\n    }\n", coneSoftness );
         }
 

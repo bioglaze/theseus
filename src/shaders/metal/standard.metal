@@ -236,7 +236,7 @@ fragment float4 standardPS( ColorInOut in [[stage_in]], texture2d<float, access:
 
         float4 spotParams = spotLightBufferParams[ lightIndex ];
         float3 spotLightDir = spotParams.xyz;
-        float4 spotLightColor = spotLightBufferColors[ lightIndex ];
+        float4 spotLightColorAndIntensity = spotLightBufferColors[ lightIndex ];
         float4 spotLightCenterAndRadius = spotLightBufferCenterAndRadius[ lightIndex ];
 
         const float3 vecToLight = normalize( spotLightCenterAndRadius.xyz - in.positionWS.xyz );
@@ -246,6 +246,11 @@ fragment float4 standardPS( ColorInOut in [[stage_in]], texture2d<float, access:
 
         if (lightDistance < spotLightCenterAndRadius.w)
         {
+            const float3 vecToLightVS = (uniforms.worldToView * float4( vecToLightWS, 0 )).xyz;
+            const float3 L = normalize( vecToLightVS );
+
+            const float dotNL = saturate( dot( N, L ) );
+
             const float spotAngle = dot( -spotParams.xyz, vecToLight );
             const float cosineOfConeAngle = abs( spotParams.w );
 
@@ -256,7 +261,7 @@ fragment float4 standardPS( ColorInOut in [[stage_in]], texture2d<float, access:
             float epsilon   = cutOff - outerCutOff;
             float attenuation = saturate( (theta - outerCutOff) / epsilon);
 
-            accumDiffuse.rgb += spotLightColor.rgb * attenuation;
+            accumDiffuse.rgb += dotNL * spotLightColorAndIntensity.rgb * attenuation * spotLightColorAndIntensity.w;
         }
     }
 
