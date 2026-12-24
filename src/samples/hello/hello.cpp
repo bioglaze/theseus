@@ -260,8 +260,8 @@ teMaterial key9mat;
 
 int main()
 {
-    unsigned width =  1920 / 1;
-    unsigned height =  1080 / 1;
+    unsigned width =  1920 / 2;
+    unsigned height =  1080 / 2;
     //unsigned width = 800, height = 450;
     teCreateWindow( width, height, "Theseus Engine Hello" );
     teWindowGetSize( width, height );
@@ -521,18 +521,15 @@ int main()
     teMeshRendererSetMaterial( keypadGo.index, key0mat, 16 );
     teMeshRendererSetMaterial( keypadGo.index, key0mat, 17 );
 
-    teFile sceneFile = teLoadFile( "assets/hello.tscene" );
-    unsigned sceneGoCount = 0;
-    unsigned sceneTextureCount = 0;
-    unsigned sceneMaterialCount = 0;
-    unsigned sceneMeshCount = 0;
-    teSceneReadArraySizes( sceneFile, sceneGoCount, sceneTextureCount, sceneMaterialCount, sceneMeshCount );
-    teGameObject* sceneGos = (teGameObject*)malloc( sceneGoCount * sizeof( teGameObject ) );
-    teTexture2D* sceneTextures = (teTexture2D*)malloc( sceneTextureCount * sizeof( teTexture2D ) );
-    teMaterial* sceneMaterials = (teMaterial*)malloc( sceneMaterialCount * sizeof( teMaterial ) );
-    teMesh* sceneMeshes = (teMesh*)malloc( sceneMeshCount * sizeof( teMesh ) );
-    printf( "gos: %u, textures: %u, materials: %u, meshes: %u\n", sceneGoCount, sceneTextureCount, sceneMaterialCount, sceneMeshCount );
-    teSceneReadScene( sceneFile, standardShader, sceneGos, sceneTextures, sceneMaterials, sceneMeshes );
+    teFile corridorFile = teLoadFile( "assets/meshes/scifi_corridor.t3d" );
+    teMesh corridorMesh = teLoadMesh( corridorFile );
+    teGameObject corridorGo = teCreateGameObject( "corridor", teComponent::Transform | teComponent::MeshRenderer );
+    teMeshRendererSetMesh( corridorGo.index, &corridorMesh );
+
+    for (unsigned i = 0; i < teMeshGetSubMeshCount( &corridorMesh ); ++i)
+    {
+        teMeshRendererSetMaterial( corridorGo.index, brickMaterial, i );
+    }
 
     teScene scene = teCreateScene( 2048 );
     teFinalizeMeshBuffers();
@@ -543,11 +540,7 @@ int main()
     teSceneAdd( scene, keypadGo.index );
     teSceneAdd( scene, pointLight.index );
     teSceneAdd( scene, pointLight2.index );
-
-    for (unsigned i = 0; i < sceneGoCount; ++i)
-    {
-        teSceneAdd( scene, sceneGos[ i ].index );
-    }
+    teSceneAdd( scene, corridorGo.index );
 
     teSceneSetupDirectionalLight( scene, Vec3( 1, 1, 1 ), Vec3( 0.005f, -1, 0.005f ).Normalized() );
 
@@ -618,6 +611,8 @@ int main()
             dt = 0;
         }
         
+        io.DeltaTime = dt;
+
         tePushWindowEvents();
 
         teWindowEvent* events = teGetWindowEvents();
