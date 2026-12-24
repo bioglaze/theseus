@@ -25,6 +25,8 @@ teFile teLoadFile( const char* path )
         }
     }
 
+    outFile.path[ 259 ] = 0;
+
     if (file)
     {    
         fseek( file, 0, SEEK_END );
