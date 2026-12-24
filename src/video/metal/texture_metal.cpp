@@ -172,7 +172,7 @@ teTexture2D teCreateTexture2D( unsigned width, unsigned height, unsigned flags, 
     return outTex;
 }
 
-teTextureCube teCreateTextureCube( unsigned dimension )
+teTextureCube teCreateTextureCube( unsigned dimension, unsigned flags )
 {
     teAssert( textureCount + 1 < TextureCount );
 
@@ -193,12 +193,13 @@ teTextureCube teCreateTextureCube( unsigned dimension )
     MTL::TextureDescriptor* textureDescriptor =
     MTL::TextureDescriptor::textureCubeDescriptor( tex.format,
                                                    tex.width,
-                                                   false );
+                                                   (flags & teTextureFlags::GenerateMips) ? true : false );
     textureDescriptor->setUsage( MTL::TextureUsageShaderRead );
     textureDescriptor->setStorageMode( MTL::StorageModePrivate );
     tex.metalTexture = gDevice->newTexture( textureDescriptor );
     tex.metalTexture->setLabel( NS::String::string( "teCreateTextureCube", NS::StringEncoding::UTF8StringEncoding ) );
-
+    tex.mipLevelCount = tex.metalTexture->mipmapLevelCount();
+    
     return outTex;
 }
 
