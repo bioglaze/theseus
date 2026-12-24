@@ -916,6 +916,7 @@ void InitSceneView( unsigned width, unsigned height, int uiScale, bool flipSprit
     ImGui::StyleColorsDark();
     ImGuiStyle& style = ImGui::GetStyle();
     style.FontScaleDpi = 2.0f;
+    style.ScaleAllSizes( 2 );
 
     sceneView.fontTex = sceneView.gliderTex;
     sceneView.flipSprites = flipSprites;
