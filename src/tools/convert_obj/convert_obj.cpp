@@ -216,19 +216,18 @@ int CreateFinalGeometry( Mesh& mesh )
 {
     VertexInd newFace = {};
 
-    // TODO: Don't hard-code these array sizes.
-    mesh.finalPositions = new Vec3[ 153636 ];
-    mesh.finalUVs = new UV[ 153636 ];
-    mesh.finalNormals = new Vec3[ 153636 ];
-    mesh.finalTangents = new Vec4[ 153636 ];
-    mesh.finalFaces = new VertexInd[ 128343 ];
-    mesh.finalFaceCount = 0;
-
     if (mesh.faceCount == 0)
     {
         printf( "Mesh doesn't contain any faces! Could be a parser error.\n" );
         return 1;
     }
+
+    mesh.finalPositions = new Vec3[ mesh.faceCount * 3 ];
+    mesh.finalUVs = new UV[ mesh.faceCount * 3 ];
+    mesh.finalNormals = new Vec3[ mesh.faceCount * 3 ];
+    mesh.finalTangents = new Vec4[ mesh.faceCount * 3 ];
+    mesh.finalFaces = new VertexInd[ mesh.faceCount ];
+    mesh.finalFaceCount = 0;
 
     for (unsigned f = 0; f < mesh.faceCount; ++f)
     {
@@ -287,7 +286,7 @@ int CreateFinalGeometry( Mesh& mesh )
             mesh.finalNormals[ mesh.finalVertexCount ] = norm;
 
             ++mesh.finalVertexCount;
-            assert( mesh.finalVertexCount < 153636 );
+            assert( mesh.finalVertexCount < mesh.faceCount * 3 );
 
             newFace.b = (unsigned short)(mesh.finalVertexCount - 1);
         }
@@ -317,14 +316,14 @@ int CreateFinalGeometry( Mesh& mesh )
             mesh.finalNormals[ mesh.finalVertexCount ] = norm;
 
             ++mesh.finalVertexCount;
-            assert( mesh.finalVertexCount < 153636 );
+            assert( mesh.finalVertexCount < mesh.faceCount * 3 );
 
             newFace.c = (unsigned short)(mesh.finalVertexCount - 1);
         }
 
         mesh.finalFaces[ f ] = newFace;
         ++mesh.finalFaceCount;
-        assert( mesh.finalFaceCount < 128343 );
+        assert( mesh.finalFaceCount < mesh.faceCount );
     }
 
     for (unsigned i = 0; i < mesh.finalVertexCount; ++i)
