@@ -41,6 +41,7 @@ unsigned teMeshGetUVOffset( const teMesh& mesh, unsigned subMeshIndex );
 unsigned teMeshGetTangentOffset( const teMesh& mesh, unsigned subMeshIndex );
 void AddPointLight( unsigned index );
 void RemovePointLight( unsigned index );
+void RemoveSpotLight( unsigned index );
 void AddSpotLight( unsigned index );
 void CullLights( const teShader& shader, const Matrix& localToView, const Matrix& viewToClip, unsigned widthPixels, unsigned heightPixels, unsigned depthNormalsTextureIndex );
 void RendererGetSize( unsigned& outWidth, unsigned& outHeight );
@@ -150,8 +151,12 @@ void teSceneRemove( const teScene& scene, unsigned gameObjectIndex )
         {
             if (teGameObjectGetComponents( gameObjectIndex ) & teComponent::PointLight)
             {
-                tePrint( "removing point light\n" );
                 RemovePointLight( gameObjectIndex );
+            }
+            
+            if (teGameObjectGetComponents( gameObjectIndex ) & teComponent::SpotLight)
+            {
+                RemoveSpotLight( gameObjectIndex );
             }
 
             scenes[ scene.index ].gameObjects[ i ] = 0;

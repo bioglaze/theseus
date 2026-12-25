@@ -31,6 +31,7 @@ struct LightTiler
     Vec4 pointLightCenterAndRadius[ MaxLights ];
     Vec4 pointLightColors[ MaxLights ]; // .w is intensity
     unsigned pointLightOwners[ LightTiler::MaxLights ];
+    unsigned spotLightOwners[ LightTiler::MaxLights ];
     Vec4 spotLightCenterAndRadius[ MaxLights ];
     Vec4 spotLightColors[ MaxLights ]; // .w is intensity
     Vec4 spotLightParams[ MaxLights ]; // direction, cosine of cone angle.
@@ -113,13 +114,38 @@ void AddSpotLight( unsigned index )
 {
     if (gCurrentSpotTilerIndex < LightTiler::MaxLights)
     {
-        spotLights[ index ].tilerIndex = gCurrentSpotTilerIndex++;
+        spotLights[ index ].tilerIndex = gCurrentSpotTilerIndex;
+        gLightTiler.spotLightOwners[ gCurrentSpotTilerIndex ] = index;
+        ++gCurrentSpotTilerIndex;
+
         *teSpotLightAccessIntensity( index ) = 1.0f;
     }
     else
     {
         tePrint( "AddSpotLight: too many spot lights, capped to %u!\n", LightTiler::MaxLights );
     }
+}
+
+void RemoveSpotLight( unsigned index )
+{
+    const unsigned removedSlot = spotLights[ index ].tilerIndex;
+
+    if (removedSlot >= gCurrentSpotTilerIndex)
+    {
+        return;
+    }
+
+    const unsigned lastSlot = --gCurrentSpotTilerIndex;
+    gLightTiler.spotLightCenterAndRadius[ removedSlot ] = gLightTiler.spotLightCenterAndRadius[ lastSlot ];
+    gLightTiler.spotLightColors[ removedSlot ] = gLightTiler.spotLightColors[ lastSlot ];
+    gLightTiler.spotLightParams[ removedSlot ] = gLightTiler.spotLightParams[ lastSlot ];
+
+    const unsigned movedGO = gLightTiler.spotLightOwners[ lastSlot ];
+    spotLights[ movedGO ].tilerIndex = removedSlot;
+    gLightTiler.spotLightOwners[ removedSlot ] = movedGO;
+    *teSpotLightAccessIntensity( movedGO ) = *teSpotLightAccessIntensity( index );
+
+    spotLights[ index ].tilerIndex = LightTiler::MaxLights;
 }
 
 unsigned GetPointLightCount()
