@@ -582,7 +582,7 @@ void LoadResources( unsigned width, unsigned height )
 
     teSceneAdd( gResources.scene, gResources.camera3d.index );
 
-    teFile sceneFile = teLoadFile( "spotlight_test.tscene" );
+    teFile sceneFile = teLoadFile( "game_proto3.tscene" );
     unsigned goCount = 0;
     GameSceneReadArraySizes( sceneFile, goCount );
     teGameObject* sceneGos = (teGameObject*)malloc( goCount * sizeof( teGameObject ) );

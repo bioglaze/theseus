@@ -61,7 +61,6 @@ struct SceneView
     teShader unlitShader;
     teShader standardShader;
     teShader fullscreenShader;
-    teShader fullscreenAdditiveShader;
     teShader momentsShader;
     teShader depthNormalsShader;
     teShader lightCullShader;
@@ -804,9 +803,7 @@ void InitSceneView( unsigned width, unsigned height, int uiScale, bool flipSprit
 
     teFile fullscreenVsFile = teLoadFile( "shaders/fullscreen_vs.spv" );
     teFile fullscreenPsFile = teLoadFile( "shaders/fullscreen_ps.spv" );
-    teFile fullscreenAdditivePsFile = teLoadFile( "shaders/fullscreen_additive_ps.spv" );
     sceneView.fullscreenShader = teCreateShader( fullscreenVsFile, fullscreenPsFile, "fullscreenVS", "fullscreenPS" );
-    sceneView.fullscreenAdditiveShader = teCreateShader( fullscreenVsFile, fullscreenAdditivePsFile, "fullscreenVS", "fullscreenAdditivePS" );
 
     teFile skyboxVsFile = teLoadFile( "shaders/skybox_vs.spv" );
     teFile skyboxPsFile = teLoadFile( "shaders/skybox_ps.spv" );
