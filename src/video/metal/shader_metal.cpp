@@ -83,7 +83,7 @@ teShader teCreateShader( const struct teFile& vertexFile, const teFile& pixelFil
 
 teShader teCreateComputeShader( const teFile& file, const char* name, unsigned threadsPerThreadgroupX, unsigned threadsPerThreadgroupY )
 {
-    teAssert( shaderCount < MaxShaders );
+    teAssert( shaderCount + 1 < MaxShaders );
 
     teShader outShader;
     outShader.index = ++shaderCount;
@@ -127,10 +127,7 @@ void teShaderDispatch( const teShader& shader, unsigned groupsX, unsigned groups
     
     MTL::Size threadgroups = MTL::Size::Make( groupsX, groupsY, groupsZ );
 
-    MTL::CommandBuffer* commandBuffer = gCommandBuffer;
-    commandBuffer->setLabel( NS::String::string( debugName, NS::UTF8StringEncoding ) );
-    
-    MTL::ComputeCommandEncoder* commandEncoder = commandBuffer->computeCommandEncoder();
+    MTL::ComputeCommandEncoder* commandEncoder = gCommandBuffer->computeCommandEncoder();
     commandEncoder->setLabel( NS::String::string( debugName, NS::UTF8StringEncoding ) );
     
     commandEncoder->setTexture( TextureGetMetalTexture( params.readTexture ), 0 );
