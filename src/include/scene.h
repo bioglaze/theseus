@@ -16,5 +16,3 @@ bool teScenePointInsideAABB( const teScene& scene, const Vec3& point, float& out
 void teSceneSetupDirectionalLight( const teScene& scene, const Vec3& color, const Vec3& direction );
 // \return 0 if the game object at index i doesn't exist.
 unsigned teSceneGetGameObjectIndex( const teScene& scene, unsigned i );
-void teSceneReadArraySizes( const struct teFile& sceneFile, unsigned& outGoCount, unsigned& outTextureCount, unsigned& outMaterialCount, unsigned& outMeshCount );
-void teSceneReadScene( const teFile& sceneFile, const teShader& standardShader, struct teGameObject* gos, struct teTexture2D* textures, struct teMaterial* materials, teMesh* meshes );
