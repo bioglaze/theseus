@@ -426,8 +426,8 @@ static void RenderSceneWithCamera( const teScene& scene, unsigned cameraGOIndex,
         RendererGetSize( width, height );
 
         Matrix viewToClip = teCameraGetProjection( cameraGOIndex );
-        Matrix localToView = teTransformGetMatrix( cameraGOIndex );
-        CullLights( *cullLightsShader, localToView, viewToClip, width, height, teCameraGetDepthNormalsTexture( cameraGOIndex ).index );
+        Matrix worldToView = teTransformGetMatrix( cameraGOIndex );
+        CullLights( *cullLightsShader, worldToView, viewToClip, width, height, teCameraGetDepthNormalsTexture( cameraGOIndex ).index );
     }
 
     teClearFlag clearFlag;
