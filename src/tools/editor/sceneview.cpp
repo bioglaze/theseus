@@ -1270,8 +1270,7 @@ void RenderSceneView( float gridStep )
                     Vec3 color = Vec3( teSpotLightAccessColor( selectedGoIndex )[ 0 ], teSpotLightAccessColor( selectedGoIndex )[ 1 ], teSpotLightAccessColor( selectedGoIndex )[ 2 ] );
                     Vec3 dir = teTransformGetViewDirection( selectedGoIndex );
                     Vec3 pos = teTransformGetLocalPosition( selectedGoIndex );
-                    float radius = 2.0f;
-                    teSpotLightSetParams( selectedGoIndex, pos, color, *teSpotLightAccessConeAngle( selectedGoIndex ), dir, radius );
+                    teSpotLightSetParams( selectedGoIndex, pos, color, *teSpotLightAccessConeAngle( selectedGoIndex ), dir, *teSpotLightAccessRadius( selectedGoIndex ) );
                 }
             }
 
