@@ -379,6 +379,7 @@ teTexture2D teLoadTexture( const teFile& file, unsigned flags, void* pixels, int
                                                            tex.width,
                                                           tex.height,
                                                        (flags & teTextureFlags::GenerateMips) ? true : false );
+        stagingDescriptor->setMipmapLevelCount( tex.mipLevelCount );
         MTL::Texture* stagingTexture = gDevice->newTexture( stagingDescriptor );
         NS::String* label = NS::String::string( file.path, NS::StringEncoding::UTF8StringEncoding );
         NS::String* stagingLabel = NS::String::string( " staging", NS::StringEncoding::UTF8StringEncoding );
@@ -496,6 +497,7 @@ teTextureCube teLoadTexture( const teFile& negX, const teFile& posX, const teFil
         MTL::TextureDescriptor::textureCubeDescriptor( tex.format,
                                                            tex.width,
                                                        (flags & teTextureFlags::GenerateMips) ? true : false );
+        stagingDescriptor->setMipmapLevelCount( tex.mipLevelCount );
         MTL::Texture* stagingTexture = gDevice->newTexture( stagingDescriptor );
         NS::String* label = NS::String::string( negX.path, NS::StringEncoding::UTF8StringEncoding );
         NS::String* stagingLabel = NS::String::string( " staging", NS::StringEncoding::UTF8StringEncoding );
