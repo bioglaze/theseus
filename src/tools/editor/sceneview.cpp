@@ -1268,9 +1268,10 @@ void RenderSceneView( float gridStep )
                     ImGui::InputFloat( "cone angle", teSpotLightAccessConeAngle( selectedGoIndex ), 0, 0, "%.3f", ImGuiInputTextFlags_CharsScientific );
 
                     Vec3 color = Vec3( teSpotLightAccessColor( selectedGoIndex )[ 0 ], teSpotLightAccessColor( selectedGoIndex )[ 1 ], teSpotLightAccessColor( selectedGoIndex )[ 2 ] );
-                    Vec3 dir = { 0, 0, 1 };
+                    Vec3 dir = teTransformGetViewDirection( selectedGoIndex );
                     Vec3 pos = teTransformGetLocalPosition( selectedGoIndex );
-                    teSpotLightSetParams( selectedGoIndex, pos, color, *teSpotLightAccessConeAngle( selectedGoIndex ), dir, 2.0f );
+                    float radius = 2.0f;
+                    teSpotLightSetParams( selectedGoIndex, pos, color, *teSpotLightAccessConeAngle( selectedGoIndex ), dir, radius );
                 }
             }
 
