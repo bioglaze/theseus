@@ -31,7 +31,7 @@ teBuffer GetLightIndexBuffer();
 void WaitForPreviousFrame();
 void AddCompletedHandler();
 
-static const unsigned MaxPSOs = 100;
+static const unsigned MaxPSOs = 250;
 static constexpr unsigned UiBufferBytes = 1024 * 1024 * 8;
 const unsigned MaxFramesInFlight = 3;
 
