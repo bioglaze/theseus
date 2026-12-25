@@ -3,30 +3,23 @@ Bugs:
     * macOS: deleting cube changes grid to black.
     * macOS: clicking light sprites doesn't select them.
     * macOS: no scrolling in ImGui. Repro: add lots of gameobjects.
-    * object wasd-movement should depend on camera direction.
+    * object arrow-movement should depend on camera direction.
     * scene properties cannot be changed after editing a material.
     * scene middle mouse drag works on ImGUI
     * .tscene does not get rotation
     * if scale etc. is set in imgui it doesn't apply immediately.
     * directional light is not exported
   * Wayland: not HiDPI, for example ImGui and cursor too big.
-  * Metal: Spot Light shading is stub
   * Vulkan: standard shader samplers are hardcoded.
-  * macOS: audio clip indexing is broken
-  * Removing lights doesn't really remove them from tiler and doesn't free the tiler index.
   * XCB: closing a window with close button causes Illegal instruction. Quitting otherwise doesn't.
   
 * 0.1 hitlist
   * imgui.ini for Editor in git
-  * implement spot light lighting in standard shader
   * mention that save scene and export scene should save to build/
-  * fix light removal bug
   * fix sprite clicking bug
-  * alsa: audio threading
 
 TODO:
 * Editor
-  * Move GetOpenPath and GetSavePath into window_win32.cpp
   * show scene name in title bar
   * component removing
   * ctrl-s and ctrl-o
@@ -39,7 +32,6 @@ TODO:
 * RGBA16F texture format and use it in bloom
 
 Code Quality issues:
-* obj converter hardcodes array sizes.
 * magic numbers everywhere, for example in out-of-bounds checks.
 * big list of function prototypes at the beginning of each file.
 * Draw() takes way too much arguments

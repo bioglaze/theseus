@@ -321,7 +321,14 @@ void LoadUsdScene( teScene& scene, const char* path, int outEntityTypes[], char*
             }
 
             name[ len - 1 ] = 0;
-            teMeshRendererSetMaterial( sceneGos[ goIndex - 1 ].index, GetMaterial( name ), matIndex );
+            if (matIndex < teMeshGetSubMeshCount( teMeshRendererGetMesh( sceneGos[ goIndex - 1 ].index ) ))
+            {
+                teMeshRendererSetMaterial( sceneGos[ goIndex - 1 ].index, GetMaterial( name ), matIndex );
+            }
+            else
+            {
+                printf( "Material index is larger than submesh count!\n" );
+            }
         }
         else if (strstr( line, "xformOp:translate" ))
         {
