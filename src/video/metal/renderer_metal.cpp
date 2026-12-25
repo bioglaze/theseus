@@ -546,6 +546,13 @@ void BeginRendering( teTexture2D& color, teTexture2D& depth, teClearFlag clearFl
 
     renderer.renderEncoder->setFrontFacingWinding( MTL::WindingClockwise );
     renderer.currentColorFormat = (renderer.isRenderingToTexture ? renderer.renderPassDescriptorFBO : renderPassDescriptor)->colorAttachments()->object( 0 )->texture()->pixelFormat();
+    
+    renderer.renderEncoder->setFragmentBuffer( BufferGetBuffer( GetLightIndexBuffer() ), 0, 1 );
+    renderer.renderEncoder->setFragmentBuffer( BufferGetBuffer( GetPointLightCenterAndRadiusBuffer() ), 0, 2 );
+    renderer.renderEncoder->setFragmentBuffer( BufferGetBuffer( GetPointLightColorBuffer() ), 0, 3 );
+    renderer.renderEncoder->setFragmentBuffer( BufferGetBuffer( GetSpotLightCenterAndRadiusBuffer() ), 0, 4 );
+    renderer.renderEncoder->setFragmentBuffer( BufferGetBuffer( GetSpotLightColorBuffer() ), 0, 5 );
+    renderer.renderEncoder->setFragmentBuffer( BufferGetBuffer( GetSpotLightParamBuffer() ), 0, 6 );
 }
 
 void EndRendering( teTexture2D& color, teTexture2D& depth )
@@ -763,12 +770,6 @@ void Draw( const teShader& shader, unsigned positionOffset, unsigned uvOffset, u
     
     renderer.renderEncoder->setTriangleFillMode( fillMode == teFillMode::Solid ? MTL::TriangleFillModeFill : MTL::TriangleFillModeLines );
     renderer.renderEncoder->setFragmentBuffer( renderer.frameResources[ renderer.frameIndex ].uniformBuffer, renderer.frameResources[ renderer.frameIndex ].uboOffset, 0 );
-    renderer.renderEncoder->setFragmentBuffer( BufferGetBuffer( GetLightIndexBuffer() ), 0, 1 );
-    renderer.renderEncoder->setFragmentBuffer( BufferGetBuffer( GetPointLightCenterAndRadiusBuffer() ), 0, 2 );
-    renderer.renderEncoder->setFragmentBuffer( BufferGetBuffer( GetPointLightColorBuffer() ), 0, 3 );
-    renderer.renderEncoder->setFragmentBuffer( BufferGetBuffer( GetSpotLightCenterAndRadiusBuffer() ), 0, 4 );
-    renderer.renderEncoder->setFragmentBuffer( BufferGetBuffer( GetSpotLightColorBuffer() ), 0, 5 );
-    renderer.renderEncoder->setFragmentBuffer( BufferGetBuffer( GetSpotLightParamBuffer() ), 0, 6 );
     renderer.renderEncoder->setVertexBuffers( mtlBuffers, offsets, rangeOffsets );
     renderer.renderEncoder->drawIndexedPrimitives( topology == teTopology::Triangles ? MTL::PrimitiveTypeTriangle : MTL::PrimitiveTypeLine,
                               indexCount * 3,
