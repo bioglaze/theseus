@@ -194,7 +194,7 @@ float4 standardPS( VSOutput vsOut ) : SV_Target
         
         if (lightDistance < radius)
         {
-            const float3 vecToLightVS = (mul( uniforms.worldToView, float4( centerAndRadius.xyz, 1.0f ) )).xyz - vsOut.positionVS.xyz;
+            const float3 vecToLightVS = (mul( uniforms.worldToView, float4( vecToLightWS.xyz, 0.0f ) )).xyz;
             const float3 iL = normalize( vecToLightVS );
             const float3 iH = normalize( iL + V );
             
