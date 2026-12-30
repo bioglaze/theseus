@@ -651,6 +651,9 @@ int main()
             dt = 0;
         }
 
+        ImGuiIO& io = ImGui::GetIO();
+        io.DeltaTime = dt;
+
         isRunning = HandleInput( width, height, dt );
 
         RenderSceneView( inputParams.gridStep );
