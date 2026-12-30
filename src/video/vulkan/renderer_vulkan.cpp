@@ -1737,8 +1737,8 @@ void teCreateRenderer( unsigned swapInterval, unsigned width, unsigned height )
 
     CreateDepthStencil( renderer.swapchainWidth, renderer.swapchainHeight );
 
-    SetImageLayout( renderer.swapchainResources[ 0 ].drawCommandBuffer, TextureGetImage( renderer.defaultTexture2D ), VK_IMAGE_ASPECT_COLOR_BIT,
-        VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, 1, 0, 1, VK_PIPELINE_STAGE_TRANSFER_BIT );
+    //SetImageLayout( renderer.swapchainResources[ 0 ].drawCommandBuffer, TextureGetImage( renderer.defaultTexture2D ), VK_IMAGE_ASPECT_COLOR_BIT,
+    //    VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, 1, 0, 1, VK_PIPELINE_STAGE_TRANSFER_BIT );
 
     SetImageLayout( renderer.swapchainResources[ 0 ].drawCommandBuffer, TextureGetImage( renderer.defaultTextureCube ), VK_IMAGE_ASPECT_COLOR_BIT,
         VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, 6, 0, 1, VK_PIPELINE_STAGE_TRANSFER_BIT );
