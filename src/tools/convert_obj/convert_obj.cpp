@@ -316,14 +316,14 @@ int CreateFinalGeometry( Mesh& mesh )
             mesh.finalNormals[ mesh.finalVertexCount ] = norm;
 
             ++mesh.finalVertexCount;
-            assert( mesh.finalVertexCount < mesh.faceCount * 3 );
+            assert( mesh.finalVertexCount <= mesh.faceCount * 3 );
 
             newFace.c = (unsigned short)(mesh.finalVertexCount - 1);
         }
 
         mesh.finalFaces[ f ] = newFace;
         ++mesh.finalFaceCount;
-        assert( mesh.finalFaceCount < mesh.faceCount );
+        assert( mesh.finalFaceCount <= mesh.faceCount );
     }
 
     for (unsigned i = 0; i < mesh.finalVertexCount; ++i)
