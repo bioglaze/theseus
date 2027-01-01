@@ -218,7 +218,7 @@ int CreateFinalGeometry( Mesh& mesh )
 
     if (mesh.faceCount == 0)
     {
-        printf( "Mesh doesn't contain any faces! Could be a parser error.\n" );
+        printf( "Mesh doesn't contain any faces! Could be a parser error. Mesh count: %u\n", meshCount );
         return 1;
     }
 
@@ -493,17 +493,21 @@ void InitMeshArrays( FILE* file )
     while (fgets( line, 255, file ) != nullptr)
     {
         char input[ 255 ];
-        sscanf( line, "%254s", input );
-        
-        if (strstr( input, "vn" ))
+
+        if (sscanf( line, "%254s", input ) != 1 || input[ 0 ] == '#')
+        {
+            continue;
+        }
+
+        if (strcmp( input, "vn" ) == 0)
         {
             ++totalNormalCount;
         }
-        else if (strstr( input, "vt" ))
+        else if (strcmp( input, "vt" ) == 0)
         {
             ++totalUVCount;
         }
-        else if (strchr( input, 'f' ))
+        else if (strcmp( input, "f" ) == 0)
         {
             Face face;
             Face face2;
@@ -525,7 +529,7 @@ void InitMeshArrays( FILE* file )
                 printf( "Warning: The file contains smoothing groups. They are not supported by the converter.\n" );
             }
         }
-        else if (strchr( input, 'v' ))
+        else if (strcmp( input, "v" ) == 0)
         {
             ++totalPositionCount;
         }
@@ -576,15 +580,19 @@ void InitMeshArrays( FILE* file )
     while (fgets( line, 255, file ) != nullptr)
     {
         char input[ 255 ];
-        sscanf( line, "%254s", input );
-        
-        if (strstr( input, "vn" ))
+
+        if (sscanf( line, "%254s", input ) != 1 || input[ 0 ] == '#')
+        {
+            continue;
+        }
+
+        if (strcmp( input, "vn" ) == 0)
         {
             Vec3& normal = allNormals[ normalIndex ];
             sscanf( line, "%254s %f %f %f", input, &normal.x, &normal.y, &normal.z );
             ++normalIndex;
         }
-        else if (strstr( input, "vt" ))
+        else if (strcmp( input, "vt" ) == 0)
         {
             float u, v;
             sscanf( line, "%254s %f %f", input, &u, &v );
@@ -593,7 +601,7 @@ void InitMeshArrays( FILE* file )
             allUVs[ uvIndex ].v = v;
             ++uvIndex;
         }
-        else if (strchr( input, 'v'))
+        else if (strcmp( input, "v") == 0)
         {
             Vec3& pos = allPositions[ positionIndex ];
             sscanf( line, "%254s %f %f %f", input, &pos.x, &pos.y, &pos.z );
@@ -636,17 +644,17 @@ int main( int argc, char* argv[] )
             ++meshCount;
             faceIndex = 0;
         }
-        if (strstr( input, "vn" ))
+        if (strcmp( input, "vn" ) == 0)
         {
         }
-        else if (strstr( input, "vt" ))
+        else if (strcmp( input, "vt" ) == 0)
         {
         }
-        else if (strchr( input, 'v' ))
+        else if (strcmp( input, "v" ) == 0)
         {
         }
 
-        else if (strchr( input, 'f' ))
+        else if (strcmp( input, "f" ) == 0)
         {
             if (meshCount == 0)
             {
@@ -731,6 +739,7 @@ int main( int argc, char* argv[] )
         {
             return res;
         }
+
         SolveFaceTangents( meshes[ m ] );
         SolveVertexTangents( meshes[ m ] );
         BuildMeshlets( meshes[ m ] );
