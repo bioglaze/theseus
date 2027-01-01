@@ -182,7 +182,7 @@ void BuildMeshlets( Mesh& mesh )
     // Trims the unused space from meshlets.
     const meshopt_Meshlet& last = mesh.meshlets[ mesh.meshletCount - 1 ];
     mesh.meshletVerticesCount = last.vertex_offset + last.vertex_count;
-    mesh.meshletTrianglesCount = last.triangle_offset + last.triangle_count * 3;
+    //mesh.meshletTrianglesCount = last.triangle_offset + last.triangle_count * 3;
 
     // Repack triangles from 3 bytes to 4.
     uint32_t triangleCounter = 0;
@@ -210,6 +210,8 @@ void BuildMeshlets( Mesh& mesh )
 
         mesh.meshlets[ m ].triangle_offset = triangleOffset;
     }
+
+    mesh.meshletTrianglesCount = triangleCounter;
 }
 
 int CreateFinalGeometry( Mesh& mesh )
@@ -386,8 +388,8 @@ void SolveFaceTangents( Mesh& mesh )
 
         const float area = deltaUV1.u * deltaUV2.v - deltaUV1.v * deltaUV2.u;
 
-        Vec3 tangent;
-        Vec3 bitangent;
+        Vec3 tangent( 1, 0, 0 );
+        Vec3 bitangent( 0, 1, 0 );
 
         if (fabs( area ) > 0.00001f)
         {
@@ -473,7 +475,7 @@ void InitMeshArrays( FILE* file )
     {
         while (fgets( line, 255, file ) != nullptr)
         {
-            char input[ 255 ];
+            char input[ 255 ] = {};
             sscanf( line, "%254s", input );
             
             if (strcmp( input, "o" ) == 0 || strcmp( input, "g" ) == 0)
@@ -492,7 +494,7 @@ void InitMeshArrays( FILE* file )
     
     while (fgets( line, 255, file ) != nullptr)
     {
-        char input[ 255 ];
+        char input[ 255 ] = {};
 
         if (sscanf( line, "%254s", input ) != 1 || input[ 0 ] == '#')
         {
@@ -520,8 +522,8 @@ void InitMeshArrays( FILE* file )
         }
         else if (strchr( input, 's' ) && strstr( input, "usemtl" ) == nullptr)
         {
-            char str1[ 128 ];
-            char smoothName[ 128 ];
+            char str1[ 128 ] = {};
+            char smoothName[ 128 ] = {};
             sscanf( line, "%127s %127s", str1, smoothName );
             
             if (strstr( smoothName, "off" ) == nullptr && strstr( smoothName, "0" ) == nullptr)
@@ -625,7 +627,9 @@ int main( int argc, char* argv[] )
         printf( "Could not open %s\n", argv[ 1 ] );
         return 1;
     }
-    
+
+    // TODO: detect UTF-8 BOM (EF BB BF)
+
     InitMeshArrays( file );
     
     fseek( file, 0, SEEK_SET );
@@ -666,18 +670,6 @@ int main( int argc, char* argv[] )
             const int err = sscanf( line, "%254s %d/%d/%d %d/%d/%d %d/%d/%d %d/%d/%d", input, &face.posInd[ 0 ], &face.uvInd[ 0 ], &face.normInd[ 0 ],
                                     &face.posInd[ 1 ], &face.uvInd[ 1 ], &face.normInd[ 1 ], &face.posInd[ 2 ], &face.uvInd[ 2 ], &face.normInd[ 2 ],
                                     &face2.posInd[ 1 ], &face2.uvInd[ 1 ], &face2.normInd[ 1 ] );
-            
-            /*if (face.posInd[ 0 ] < 0) face.posInd[ 0 ] = face.posInd[ 0 ] + posCount;
-            if (face.posInd[ 1 ] < 0) face.posInd[ 1 ] = face.posInd[ 1 ] + posCount;
-            if (face.posInd[ 2 ] < 0) face.posInd[ 2 ] = face.posInd[ 2 ] + posCount;
-            if (face.uvInd[ 0 ] < 0) face.uvInd[ 0 ] = face.uvInd[ 0 ] + uvCount;
-            if (face.uvInd[ 1 ] < 0) face.uvInd[ 1 ] = face.uvInd[ 1 ] + uvCount;
-            if (face.uvInd[ 2 ] < 0) face.uvInd[ 2 ] = face.uvInd[ 2 ] + uvCount;
-            if (face.normInd[ 0 ] < 0) face.normInd[ 0 ] = face.normInd[ 0 ] + normCount;
-            if (face.normInd[ 1 ] < 0) face.normInd[ 1 ] = face.normInd[ 1 ] + normCount;
-            if (face.normInd[ 2 ] < 0) face.normInd[ 2 ] = face.normInd[ 2 ] + normCount;
-            printf("posInd: %d %d %d\n", face.posInd[0], face.posInd[1], face.posInd[2]);*/
-            // TODO: face2
 
             bool isQuad = err == 13;
             
